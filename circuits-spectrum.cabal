@@ -1,0 +1,69 @@
+cabal-version: 3.0
+name: circuits-spectrum
+version: 0.1.0.0
+license: BSD-3-Clause
+license-file: LICENSE
+copyright: Tony Day (c) 2026
+category: math
+author: Tony Day
+maintainer: tonyday567@gmail.com
+homepage: https://github.com/tonyday567/circuits-spectrum#readme
+bug-reports: https://github.com/tonyday567/circuits-spectrum/issues
+synopsis: Spectral tensor operations and placed price observations.
+description:
+  Fixed-shape Harpie tensors with independent Circuit.Mat restrictions,
+  direct sums and contractions, exact rank certificates, planar wire-network
+  prices, and explicit finite-power bounds.
+
+build-type: Simple
+tested-with:
+  ghc ==9.10.1
+  ghc ==9.12.2
+  ghc ==9.14.1
+
+source-repository head
+  type: git
+  location: https://github.com/tonyday567/circuits-spectrum
+
+common ghc-options-stanza
+  ghc-options:
+    -Wall
+    -Wno-unused-imports
+    -Wcompat
+    -Widentities
+    -Wincomplete-record-updates
+    -Wincomplete-uni-patterns
+    -Wpartial-fields
+    -Wredundant-constraints
+
+library
+  import: ghc-options-stanza
+  default-language: GHC2024
+  hs-source-dirs: src
+  exposed-modules:
+    Circuit.Spectrum
+    Circuit.Spectrum.Price
+    Circuit.Spectrum.Rank
+    Circuit.Spectrum.Tensor
+
+  build-depends:
+    base >=4.20 && <5,
+    circuits-mat >=0.1 && <0.2,
+    harpie >=0.3 && <0.4,
+    numhask >=0.14 && <0.15,
+    numhask-space >=0.14 && <0.15,
+
+  default-extensions: RebindableSyntax
+
+executable circuits-spectrum-axioma
+  import: ghc-options-stanza
+  default-language: GHC2024
+  main-is: circuits-spectrum-axioma.hs
+  hs-source-dirs: app
+  build-depends:
+    base >=4.20 && <5,
+    circuits-mat >=0.1 && <0.2,
+    circuits-spectrum,
+    harpie >=0.3 && <0.4,
+    numhask >=0.14 && <0.15,
+    numhask-space >=0.14 && <0.15,
