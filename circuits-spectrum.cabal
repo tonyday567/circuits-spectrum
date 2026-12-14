@@ -51,7 +51,7 @@ library
     circuits-mat >=0.1 && <0.2,
     harpie >=0.3 && <0.4,
     numhask >=0.14 && <0.15,
-    numhask-space >=0.14 && <0.15,
+    numhask-space >=0.15 && <0.16,
 
   default-extensions: RebindableSyntax
 
@@ -66,4 +66,4 @@ executable circuits-spectrum-axioma
     circuits-spectrum,
     harpie >=0.3 && <0.4,
     numhask >=0.14 && <0.15,
-    numhask-space >=0.14 && <0.15,
+    numhask-space >=0.15 && <0.16,

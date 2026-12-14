@@ -21,7 +21,7 @@ import Data.List.NonEmpty (NonEmpty)
 import Harpie.Fixed qualified as F
 import Harpie.Shape qualified as S
 import NumHask.Prelude
-import NumHask.Space.Convex (meanWidthPlanar)
+import NumHask.Space.Convex (convexHull, meanWidthPlanar)
 import NumHask.Space.Point (Point)
 
 -- $setup
@@ -56,7 +56,7 @@ data Wire = Wire
 -- >>> wirePrice (Wire (Point 0 0 :| [Point 3 4]) 2)
 -- 5.0
 wirePrice :: Wire -> Double
-wirePrice (Wire sites dimension) = meanWidthPlanar sites * logBase 2 (fromIntegral dimension)
+wirePrice (Wire sites dimension) = meanWidthPlanar (convexHull sites) * logBase 2 (fromIntegral dimension)
 
 -- | Sum the prices of independent wires.
 networkPrice :: [Wire] -> Double
