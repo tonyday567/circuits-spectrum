@@ -37,7 +37,7 @@ data Placed s a = Placed
   deriving (Eq)
 
 -- | Restrict every tensor site while retaining its placement.
-restrictPlaced :: (S.KnownNats s, S.KnownNats t, S.Eval (S.Rank s) ~ S.Eval (S.Rank t), Eq a, Additive a, Multiplicative a) => LocalMaps s t a -> Placed s a -> Placed t a
+restrictPlaced :: (S.Eval (S.Rank s) ~ S.Eval (S.Rank t), Additive a, Multiplicative a) => LocalMaps s t a -> Placed s a -> Placed t a
 restrictPlaced maps (Placed sites a) = Placed sites (restrict maps a)
 
 -- | A shared finite label on a nonempty set of sites.

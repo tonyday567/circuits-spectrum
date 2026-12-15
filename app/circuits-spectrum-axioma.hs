@@ -30,9 +30,9 @@ expectedRestriction :: F.Array '[2, 2] Int
 expectedRestriction = F.array [4, 2, 8, 6]
 
 fusedRestriction :: F.Array '[2, 2] Int
-fusedRestriction = F.transpose $ contract (F.Dims @'[1]) (F.Dims @'[1]) swapArray scaled
+fusedRestriction = F.transpose $ F.prod (F.Dims @'[1]) (F.Dims @'[1]) sum (*) swapArray scaled
   where
-    scaled = contract (F.Dims @'[1]) (F.Dims @'[0]) scaleArray tensor
+    scaled = F.prod (F.Dims @'[1]) (F.Dims @'[0]) sum (*) scaleArray tensor
 
 placedExample :: Placed '[2, 2] Int
 placedExample = Placed (F.array [Point 0 0, Point 1 1]) tensor
@@ -54,13 +54,9 @@ near x y = abs (x - y) < 1e-10
 checks :: [Check]
 checks =
   [ Check "independent local restriction agrees with fused Harpie evaluation" (restrict maps tensor == expectedRestriction && fusedRestriction == expectedRestriction),
-    Check "identity local maps preserve the tensor" (restrict (identityMap :& identityMap :& NoMaps) tensor == tensor),
+    Check "identity local maps preserve the tensor" (restrict (F.ident :& F.ident :& NoMaps) tensor == tensor),
     Check "placed restriction retains sites and restricts the tensor" (case restrictPlaced maps placedExample of Placed sites a -> sites == placedSites placedExample && a == expectedRestriction),
-    Check "tensor product places entries independently" (toList (tensorProduct (F.array @'[2] [2, 3] :: F.Array '[2] Int) (F.array @'[2] [5, 7] :: F.Array '[2] Int)) == [10, 14, 15, 21]),
     Check "direct sum creates separate local blocks" (directSum (F.ident @[2, 2]) (F.array @[1, 1] [7] :: F.Array '[1, 1] Int) == F.array [1, 0, 0, 0, 1, 0, 0, 0, 7]),
-    Check "ordinary sum is entrywise" (ordinarySum tensor tensor == fmap (2 *) tensor),
-    Check "contraction sums the shared index" (F.fromScalar (contract (F.Dims @'[0]) (F.Dims @'[0]) (F.array @'[2] [2, 3] :: F.Array '[2] Int) (F.array @'[2] [5, 7] :: F.Array '[2] Int)) == 31),
-    Check "regrouping and flattening preserve the scheduled entries" (toList (flatten (regroup (F.Dims @'[1, 0]) tensor) :: F.Array '[4] Int) == [1, 3, 2, 4]),
     Check "restricted supply terms reconstruct their demand exactly" (certifyCompression pairCompression && reconstruct pairCompression == F.array [3, 0, 0, 5]),
     Check "compression certification detects a changed demand" (not (certifyCompression (pairCompression {compressionDemand = F.array [3, 0, 0, 6]}))),
     Check "compression bound prices the direct-sum overhead" (near (compressionBound (Point 0 0 :| [Point 2 0]) pairCompression) 2),

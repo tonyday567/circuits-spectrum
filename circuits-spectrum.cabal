@@ -11,9 +11,9 @@ homepage: https://github.com/tonyday567/circuits-spectrum#readme
 bug-reports: https://github.com/tonyday567/circuits-spectrum/issues
 synopsis: Spectral tensor operations, placed prices and exact compression.
 description:
-  Fixed-shape Harpie tensors with independent Harpie matrix restrictions,
-  direct sums and contractions, exact rank certificates, planar wire-network
-  prices, and certified restriction-and-sum compressions.
+  Fixed-shape Harpie tensors with independent matrix restrictions, diagonal
+  direct sums, exact rank certificates, planar wire-network prices, and
+  certified restriction-and-sum compressions.
 
 build-type: Simple
 tested-with:

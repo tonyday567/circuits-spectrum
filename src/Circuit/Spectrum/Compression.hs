@@ -11,7 +11,7 @@ module Circuit.Spectrum.Compression
   )
 where
 
-import Circuit.Spectrum.Tensor (LocalMaps, ordinarySum, restrict)
+import Circuit.Spectrum.Tensor (LocalMaps, restrict)
 import Data.List.NonEmpty (NonEmpty (..))
 import Harpie.Fixed qualified as F
 import Harpie.Shape qualified as S
@@ -47,12 +47,12 @@ data Compression s a = Compression
     compressionTerms :: NonEmpty (CompressionTerm s a)
   }
 
-evaluateTerm :: (S.KnownNats s, Eq a, Additive a, Multiplicative a) => CompressionTerm s a -> F.Array s a
+evaluateTerm :: (Additive a, Multiplicative a) => CompressionTerm s a -> F.Array s a
 evaluateTerm (CompressionTerm (Restricted maps supply) _) = restrict maps supply
 
 -- | Evaluate the restricted terms and add them entrywise.
-reconstruct :: (S.KnownNats s, Eq a, Additive a, Multiplicative a) => Compression s a -> F.Array s a
-reconstruct (Compression _ (term :| terms)) = foldl ordinarySum (evaluateTerm term) (evaluateTerm <$> terms)
+reconstruct :: (S.KnownNats s, Additive a, Multiplicative a) => Compression s a -> F.Array s a
+reconstruct (Compression _ (term :| terms)) = foldl (F.zipWith (+)) (evaluateTerm term) (evaluateTerm <$> terms)
 
 -- | Check exact demand reconstruction.
 --
