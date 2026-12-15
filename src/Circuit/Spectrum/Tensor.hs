@@ -4,8 +4,8 @@
 
 -- | Fixed-shape tensor operations and independent local restriction.
 module Circuit.Spectrum.Tensor
-  ( LocalMaps (..),
-    matArray,
+  ( LocalMap,
+    LocalMaps (..),
     identityMap,
     restrict,
     tensorProduct,
@@ -18,8 +18,6 @@ module Circuit.Spectrum.Tensor
   )
 where
 
-import Circuit.Mat (Mat, runMat)
-import Circuit.Mat.Harpie (F, finF, matF)
 import GHC.TypeNats (KnownNat, type (+))
 import Harpie.Fixed qualified as F
 import Harpie.Shape qualified as S
@@ -34,31 +32,26 @@ import NumHask.Prelude
 -- >>> import NumHask.Prelude
 -- >>> import Circuit.Spectrum.Tensor
 
--- | One independent matrix for every tensor site.
+-- | A local linear map from an input axis of size @n@ to an output axis of size @m@.
+type LocalMap n m a = F.Array '[m, n] a
+
+-- | One independent @[output,input]@ matrix for every tensor site.
 data LocalMaps s t a where
   NoMaps :: LocalMaps '[] '[] a
-  (:&) :: (KnownNat n, KnownNat m) => Mat a (F n) (F m) -> LocalMaps s t a -> LocalMaps (n ': s) (m ': t) a
+  (:&) :: (KnownNat n, KnownNat m) => LocalMap n m a -> LocalMaps s t a -> LocalMaps (n ': s) (m ': t) a
 
 infixr 5 :&
 
--- | View a Harpie @[output,input]@ matrix as a 'Mat' local map.
---
--- >>> let embed = matArray (F.array @'[2, 1] [1, 0] :: F.Array '[2, 1] Int)
--- >>> toList (restrict (embed :& NoMaps) (F.array @'[1] [3] :: F.Array '[1] Int))
--- [3,0]
-matArray :: forall n m a. (KnownNat n, KnownNat m) => F.Array '[m, n] a -> Mat a (F n) (F m)
-matArray a = matF (\i j -> F.index a (S.UnsafeFins [S.fromFin j, S.fromFin i]))
-
 -- | The identity local map at one site.
-identityMap :: forall n a. (KnownNat n, Additive a, Multiplicative a) => Mat a (F n) (F n)
-identityMap = matArray F.ident
+identityMap :: forall n a. (KnownNat n, Additive a, Multiplicative a) => LocalMap n n a
+identityMap = F.ident
 
 -- | Apply independent local maps at every site.
 --
--- >>> let double = matArray (F.array @'[1, 1] [2] :: F.Array '[1, 1] Int)
+-- >>> let double = F.array @'[1, 1] [2] :: F.Array '[1, 1] Int
 -- >>> toList (restrict (double :& NoMaps) (F.array @'[1] [3] :: F.Array '[1] Int))
 -- [6]
--- >>> let triangular = matArray (F.array @'[2, 2] [2, 3, 0, 2] :: F.Array '[2, 2] Int)
+-- >>> let triangular = F.array @'[2, 2] [2, 3, 0, 2] :: F.Array '[2, 2] Int
 -- >>> toList (restrict (triangular :& NoMaps) (F.array @'[2] [5, 7] :: F.Array '[2] Int))
 -- [31,14]
 restrict :: forall s t a. (S.KnownNats s, S.KnownNats t, Eq a, Additive a, Multiplicative a) => LocalMaps s t a -> F.Array s a -> F.Array t a
@@ -69,10 +62,10 @@ restrict maps a = F.tabulate entry
 
     sparseMaps :: LocalMaps s' t' a -> [[[(Int, a)]]]
     sparseMaps NoMaps = []
-    sparseMaps ((m :: Mat a (F n) (F m)) :& ms) = axis : sparseMaps ms
+    sparseMaps ((m :: LocalMap n m a) :& ms) = axis : sparseMaps ms
       where
         axis =
-          [ filter ((/= zero) . snd) [(i, runMat m (finF i) (finF o)) | i <- [0 .. S.valueOf @n - 1]]
+          [ filter ((/= zero) . snd) [(i, F.index m (S.UnsafeFins [o, i])) | i <- [0 .. S.valueOf @n - 1]]
           | o <- [0 .. S.valueOf @m - 1]
           ]
 

@@ -24,7 +24,7 @@ swapArray :: F.Array '[2, 2] Int
 swapArray = F.array [0, 1, 1, 0]
 
 maps :: LocalMaps '[2, 2] '[2, 2] Int
-maps = matArray scaleArray :& matArray swapArray :& NoMaps
+maps = scaleArray :& swapArray :& NoMaps
 
 expectedRestriction :: F.Array '[2, 2] Int
 expectedRestriction = F.array [4, 2, 8, 6]
@@ -40,8 +40,8 @@ placedExample = Placed (F.array [Point 0 0, Point 1 1]) tensor
 pairCompression :: Compression '[2, 2] Int
 pairCompression = Compression (F.array [3, 0, 0, 5]) (term0 :| [term1])
   where
-    embed0 = matArray (F.array @'[2, 1] [1, 0])
-    embed1 = matArray (F.array @'[2, 1] [0, 1])
+    embed0 = F.array @'[2, 1] [1, 0]
+    embed1 = F.array @'[2, 1] [0, 1]
     term0 = CompressionTerm (Restricted (embed0 :& embed0 :& NoMaps) (F.array @'[1, 1] [3])) 0
     term1 = CompressionTerm (Restricted (embed1 :& embed1 :& NoMaps) (F.array @'[1, 1] [5])) 0
 
@@ -53,7 +53,7 @@ near x y = abs (x - y) < 1e-10
 
 checks :: [Check]
 checks =
-  [ Check "independent Mat restriction agrees with fused Harpie evaluation" (restrict maps tensor == expectedRestriction && fusedRestriction == expectedRestriction),
+  [ Check "independent local restriction agrees with fused Harpie evaluation" (restrict maps tensor == expectedRestriction && fusedRestriction == expectedRestriction),
     Check "identity local maps preserve the tensor" (restrict (identityMap :& identityMap :& NoMaps) tensor == tensor),
     Check "placed restriction retains sites and restricts the tensor" (case restrictPlaced maps placedExample of Placed sites a -> sites == placedSites placedExample && a == expectedRestriction),
     Check "tensor product places entries independently" (toList (tensorProduct (F.array @'[2] [2, 3] :: F.Array '[2] Int) (F.array @'[2] [5, 7] :: F.Array '[2] Int)) == [10, 14, 15, 21]),

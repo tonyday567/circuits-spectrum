@@ -8,9 +8,9 @@ module Circuit.Spectrum.Rank
   )
 where
 
-import Circuit.Mat.Field (luM)
 import GHC.TypeNats (KnownNat)
 import Harpie.Fixed qualified as F
+import Harpie.Fixed.Field (luM)
 import Harpie.Shape qualified as S
 import NumHask.Prelude
 

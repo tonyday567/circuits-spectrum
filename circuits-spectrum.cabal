@@ -1,6 +1,6 @@
 cabal-version: 3.0
 name: circuits-spectrum
-version: 0.1.0.0
+version: 0.2.0.0
 license: BSD-3-Clause
 license-file: LICENSE
 copyright: Tony Day (c) 2026
@@ -11,7 +11,7 @@ homepage: https://github.com/tonyday567/circuits-spectrum#readme
 bug-reports: https://github.com/tonyday567/circuits-spectrum/issues
 synopsis: Spectral tensor operations, placed prices and exact compression.
 description:
-  Fixed-shape Harpie tensors with independent Circuit.Mat restrictions,
+  Fixed-shape Harpie tensors with independent Harpie matrix restrictions,
   direct sums and contractions, exact rank certificates, planar wire-network
   prices, certified restriction-and-sum compressions, and finite-power bounds.
 
@@ -49,8 +49,7 @@ library
 
   build-depends:
     base >=4.20 && <5,
-    circuits-mat >=0.1 && <0.2,
-    harpie >=0.3 && <0.4,
+    harpie >=0.3.1 && <0.4,
     numhask >=0.14 && <0.15,
     numhask-space >=0.15 && <0.16,
 
@@ -63,8 +62,7 @@ executable circuits-spectrum-axioma
   hs-source-dirs: app
   build-depends:
     base >=4.20 && <5,
-    circuits-mat >=0.1 && <0.2,
     circuits-spectrum,
-    harpie >=0.3 && <0.4,
+    harpie >=0.3.1 && <0.4,
     numhask >=0.14 && <0.15,
     numhask-space >=0.15 && <0.16,

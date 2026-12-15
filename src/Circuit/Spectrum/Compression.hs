@@ -29,7 +29,7 @@ import NumHask.Space.Point (Point)
 -- >>> import NumHask.Prelude
 -- >>> import NumHask.Space.Point (Point (..))
 -- >>> import Circuit.Spectrum.Compression
--- >>> import Circuit.Spectrum.Tensor (LocalMaps (..), matArray)
+-- >>> import Circuit.Spectrum.Tensor (LocalMaps (..))
 
 -- | A supply tensor and independent local maps producing a common demand shape.
 data Restricted s a where
@@ -56,8 +56,8 @@ reconstruct (Compression _ (term :| terms)) = foldl ordinarySum (evaluateTerm te
 
 -- | Check exact demand reconstruction.
 --
--- >>> let embed0 = matArray (F.array @'[2, 1] [1, 0] :: F.Array '[2, 1] Int)
--- >>> let embed1 = matArray (F.array @'[2, 1] [0, 1] :: F.Array '[2, 1] Int)
+-- >>> let embed0 = (F.array @'[2, 1] [1, 0] :: F.Array '[2, 1] Int)
+-- >>> let embed1 = (F.array @'[2, 1] [0, 1] :: F.Array '[2, 1] Int)
 -- >>> let term0 = CompressionTerm (Restricted (embed0 :& embed0 :& NoMaps) (F.array @'[1, 1] [3])) 0
 -- >>> let term1 = CompressionTerm (Restricted (embed1 :& embed1 :& NoMaps) (F.array @'[1, 1] [5])) 0
 -- >>> let compression = Compression (F.array [3, 0, 0, 5]) (term0 :| [term1])
@@ -72,8 +72,8 @@ certifyCompression compression = compressionDemand compression == reconstruct co
 --
 -- The term prices must bound the same compatible spectral system at the given placement.
 --
--- >>> let embed0 = matArray (F.array @'[2, 1] [1, 0] :: F.Array '[2, 1] Int)
--- >>> let embed1 = matArray (F.array @'[2, 1] [0, 1] :: F.Array '[2, 1] Int)
+-- >>> let embed0 = (F.array @'[2, 1] [1, 0] :: F.Array '[2, 1] Int)
+-- >>> let embed1 = (F.array @'[2, 1] [0, 1] :: F.Array '[2, 1] Int)
 -- >>> let term0 = CompressionTerm (Restricted (embed0 :& embed0 :& NoMaps) (F.array @'[1, 1] [3])) 0
 -- >>> let term1 = CompressionTerm (Restricted (embed1 :& embed1 :& NoMaps) (F.array @'[1, 1] [5])) 0
 -- >>> let compression = Compression (F.array [3, 0, 0, 5]) (term0 :| [term1])
