@@ -68,8 +68,7 @@ checks =
     Check "rank certificate accepts exact factors and rejects wrong factors" (certifyRank (F.ident @[2, 2]) (F.ident @[2, 2]) (F.ident @[2, 2]) && not (certifyRank (F.ident @[2, 2]) (F.ident @[2, 2]) (F.konst @[2, 2] zero))),
     Check "direct-sum rank mean is three rather than two sqrt two" (near (geometricMeanRank 3 3) 3 && not (near 3 (2 * sqrt 2))),
     Check "triangle wire price is three halves" (near (wirePrice triangle) 1.5),
-    Check "independent wire prices add" (near (networkPrice [triangle, Wire (Point 0 0 :| [Point 1 0]) 4]) 3.5),
-    Check "power normalization recovers the per-power bound" (near (normalizedPrice (wireBound 4 triangle)) 1.5 && near (normalizedPrice (networkBound 3 [triangle])) 1.5)
+    Check "independent wire prices add" (near (networkPrice [triangle, Wire (Point 0 0 :| [Point 1 0]) 4]) 3.5)
   ]
 
 main :: IO ()

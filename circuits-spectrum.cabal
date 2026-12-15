@@ -13,7 +13,7 @@ synopsis: Spectral tensor operations, placed prices and exact compression.
 description:
   Fixed-shape Harpie tensors with independent Harpie matrix restrictions,
   direct sums and contractions, exact rank certificates, planar wire-network
-  prices, certified restriction-and-sum compressions, and finite-power bounds.
+  prices, and certified restriction-and-sum compressions.
 
 build-type: Simple
 tested-with:

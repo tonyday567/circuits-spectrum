@@ -2,17 +2,13 @@
 {-# LANGUAGE TypeFamilies #-}
 {-# LANGUAGE UndecidableInstances #-}
 
--- | Placed tensors, wire-network prices and normalized asymptotic bounds.
+-- | Placed tensors and wire-network prices.
 module Circuit.Spectrum.Price
   ( Placed (..),
     restrictPlaced,
     Wire (..),
     wirePrice,
     networkPrice,
-    PriceBound (..),
-    wireBound,
-    networkBound,
-    normalizedPrice,
   )
 where
 
@@ -61,25 +57,3 @@ wirePrice (Wire sites dimension) = meanWidthPlanar (convexHull sites) * logBase 
 -- | Sum the prices of independent wires.
 networkPrice :: [Wire] -> Double
 networkPrice = sum . fmap wirePrice
-
--- | A finite-power price observation and its upper-bound interpretation.
-data PriceBound = PriceBound
-  { boundPower :: Int,
-    boundPrice :: Double
-  }
-  deriving (Eq, Show)
-
--- | Price a wire at a tensor power.
-wireBound :: Int -> Wire -> PriceBound
-wireBound power wire = PriceBound power (fromIntegral power * wirePrice wire)
-
--- | Price a network at a tensor power.
-networkBound :: Int -> [Wire] -> PriceBound
-networkBound power wires = PriceBound power (fromIntegral power * networkPrice wires)
-
--- | Normalize a finite-power price to its per-power bound.
---
--- >>> normalizedPrice (wireBound 4 (Wire (Point 0 0 :| [Point 3 4]) 2))
--- 5.0
-normalizedPrice :: PriceBound -> Double
-normalizedPrice (PriceBound power price) = price / fromIntegral power
