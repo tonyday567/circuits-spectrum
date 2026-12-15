@@ -9,11 +9,11 @@ author: Tony Day
 maintainer: tonyday567@gmail.com
 homepage: https://github.com/tonyday567/circuits-spectrum#readme
 bug-reports: https://github.com/tonyday567/circuits-spectrum/issues
-synopsis: Spectral tensor operations and placed price observations.
+synopsis: Spectral tensor operations, placed prices and exact compression.
 description:
   Fixed-shape Harpie tensors with independent Circuit.Mat restrictions,
   direct sums and contractions, exact rank certificates, planar wire-network
-  prices, and explicit finite-power bounds.
+  prices, certified restriction-and-sum compressions, and finite-power bounds.
 
 build-type: Simple
 tested-with:
@@ -42,6 +42,7 @@ library
   hs-source-dirs: src
   exposed-modules:
     Circuit.Spectrum
+    Circuit.Spectrum.Compression
     Circuit.Spectrum.Price
     Circuit.Spectrum.Rank
     Circuit.Spectrum.Tensor

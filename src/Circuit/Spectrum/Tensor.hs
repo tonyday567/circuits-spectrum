@@ -41,8 +41,12 @@ data LocalMaps s t a where
 
 infixr 5 :&
 
--- | View a fixed matrix as a 'Mat' local map.
-matArray :: forall n m a. (KnownNat n, KnownNat m) => F.Array '[n, m] a -> Mat a (F n) (F m)
+-- | View a Harpie @[output,input]@ matrix as a 'Mat' local map.
+--
+-- >>> let embed = matArray (F.array @'[2, 1] [1, 0] :: F.Array '[2, 1] Int)
+-- >>> toList (restrict (embed :& NoMaps) (F.array @'[1] [3] :: F.Array '[1] Int))
+-- [3,0]
+matArray :: forall n m a. (KnownNat n, KnownNat m) => F.Array '[m, n] a -> Mat a (F n) (F m)
 matArray a = matF (\i j -> F.index a (S.UnsafeFins [S.fromFin j, S.fromFin i]))
 
 -- | The identity local map at one site.
@@ -57,15 +61,34 @@ identityMap = matArray F.ident
 -- >>> let triangular = matArray (F.array @'[2, 2] [2, 3, 0, 2] :: F.Array '[2, 2] Int)
 -- >>> toList (restrict (triangular :& NoMaps) (F.array @'[2] [5, 7] :: F.Array '[2] Int))
 -- [31,14]
-restrict :: forall s t a. (S.KnownNats s, S.KnownNats t, Additive a, Multiplicative a) => LocalMaps s t a -> F.Array s a -> F.Array t a
+restrict :: forall s t a. (S.KnownNats s, S.KnownNats t, Eq a, Additive a, Multiplicative a) => LocalMaps s t a -> F.Array s a -> F.Array t a
 restrict maps a = F.tabulate entry
   where
-    entry out = sum [coefficient maps (S.fromFins out) (S.fromFins i) * F.index a i | i <- inputs]
-    inputs = S.UnsafeFins <$> traverse (\n -> [0 .. n - 1]) (S.valuesOf @s)
-    coefficient :: LocalMaps s' t' a -> [Int] -> [Int] -> a
-    coefficient NoMaps [] [] = one
-    coefficient (m :& ms) (o : os) (i : is) = runMat m (finF i) (finF o) * coefficient ms os is
-    coefficient _ _ _ = zero
+    entry out = sum [coefficient * F.index a (S.UnsafeFins inputs) | (inputs, coefficient) <- choices sparse (S.fromFins out)]
+    sparse = sparseMaps maps
+
+    sparseMaps :: LocalMaps s' t' a -> [[[(Int, a)]]]
+    sparseMaps NoMaps = []
+    sparseMaps ((m :: Mat a (F n) (F m)) :& ms) = axis : sparseMaps ms
+      where
+        axis =
+          [ filter ((/= zero) . snd) [(i, runMat m (finF i) (finF o)) | i <- [0 .. S.valueOf @n - 1]]
+          | o <- [0 .. S.valueOf @m - 1]
+          ]
+
+    outputEntries _ [] = []
+    outputEntries 0 (entries : _) = entries
+    outputEntries o (_ : axes) = outputEntries (o - 1) axes
+
+    choices [] [] = [([], one)]
+    choices (axis : axes) (o : os) =
+      [ (i : is, c * cs)
+      | (i, c) <- outputEntries o axis,
+        (is, cs) <- suffix
+      ]
+      where
+        suffix = choices axes os
+    choices _ _ = []
 
 -- | Place computations independently at disjoint sites.
 --

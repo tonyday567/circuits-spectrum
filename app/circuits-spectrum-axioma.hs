@@ -37,6 +37,14 @@ fusedRestriction = F.transpose $ contract (F.Dims @'[1]) (F.Dims @'[1]) swapArra
 placedExample :: Placed '[2, 2] Int
 placedExample = Placed (F.array [Point 0 0, Point 1 1]) tensor
 
+pairCompression :: Compression '[2, 2] Int
+pairCompression = Compression (F.array [3, 0, 0, 5]) (term0 :| [term1])
+  where
+    embed0 = matArray (F.array @'[2, 1] [1, 0])
+    embed1 = matArray (F.array @'[2, 1] [0, 1])
+    term0 = CompressionTerm (Restricted (embed0 :& embed0 :& NoMaps) (F.array @'[1, 1] [3])) 0
+    term1 = CompressionTerm (Restricted (embed1 :& embed1 :& NoMaps) (F.array @'[1, 1] [5])) 0
+
 triangle :: Wire
 triangle = Wire (Point 0 0 :| [Point 0.5 (sqrt 3 / 2), Point 1 0]) 2
 
@@ -53,6 +61,9 @@ checks =
     Check "ordinary sum is entrywise" (ordinarySum tensor tensor == fmap (2 *) tensor),
     Check "contraction sums the shared index" (F.fromScalar (contract (F.Dims @'[0]) (F.Dims @'[0]) (F.array @'[2] [2, 3] :: F.Array '[2] Int) (F.array @'[2] [5, 7] :: F.Array '[2] Int)) == 31),
     Check "regrouping and flattening preserve the scheduled entries" (toList (flatten (regroup (F.Dims @'[1, 0]) tensor) :: F.Array '[4] Int) == [1, 3, 2, 4]),
+    Check "restricted supply terms reconstruct their demand exactly" (certifyCompression pairCompression && reconstruct pairCompression == F.array [3, 0, 0, 5]),
+    Check "compression certification detects a changed demand" (not (certifyCompression (pairCompression {compressionDemand = F.array [3, 0, 0, 6]}))),
+    Check "compression bound prices the direct-sum overhead" (near (compressionBound (Point 0 0 :| [Point 2 0]) pairCompression) 2),
     Check "full rank rejects a singular matrix" (fullRank (F.ident @[2, 2] :: F.Array '[2, 2] Rational) && not (fullRank (F.konst @[2, 2] one :: F.Array '[2, 2] Rational))),
     Check "rank certificate accepts exact factors and rejects wrong factors" (certifyRank (F.ident @[2, 2]) (F.ident @[2, 2]) (F.ident @[2, 2]) && not (certifyRank (F.ident @[2, 2]) (F.ident @[2, 2]) (F.konst @[2, 2] zero))),
     Check "direct-sum rank mean is three rather than two sqrt two" (near (geometricMeanRank 3 3) 3 && not (near 3 (2 * sqrt 2))),
