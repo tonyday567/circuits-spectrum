@@ -9,11 +9,14 @@ author: Tony Day
 maintainer: tonyday567@gmail.com
 homepage: https://github.com/tonyday567/circuits-spectrum#readme
 bug-reports: https://github.com/tonyday567/circuits-spectrum/issues
-synopsis: Spectral tensor operations, placed prices and exact compression.
+synopsis: Spectral tensor operations, functionals, adelic witnesses and placed prices.
 description:
   Fixed-shape Harpie tensors with independent matrix restrictions, diagonal
-  direct sums, exact rank certificates, planar wire-network prices, and
-  certified restriction-and-sum compressions.
+  direct sums, exact rank certificates, planar wire-network prices,
+  certified restriction-and-sum compressions, spectral-height
+  frequency-window measurements, moment-polytope entropy functionals,
+  fixed-support Strassen bounds, scalar adelic comparison and
+  asymptotic-restriction screening.
 
 build-type: Simple
 tested-with:
@@ -42,9 +45,14 @@ library
   hs-source-dirs: src
   exposed-modules:
     Circuit.Spectrum
+    Circuit.Spectrum.Adelic
     Circuit.Spectrum.Compression
+    Circuit.Spectrum.Functional
+    Circuit.Spectrum.Measurement
     Circuit.Spectrum.Price
     Circuit.Spectrum.Rank
+    Circuit.Spectrum.Restriction
+    Circuit.Spectrum.Support
     Circuit.Spectrum.Tensor
 
   build-depends:
