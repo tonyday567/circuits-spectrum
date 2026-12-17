@@ -1,5 +1,5 @@
 cabal-version: 3.0
-name: circuits-spectrum
+name: circuits-atg
 version: 0.2.0.0
 license: BSD-3-Clause
 license-file: LICENSE
@@ -7,16 +7,17 @@ copyright: Tony Day (c) 2026
 category: math
 author: Tony Day
 maintainer: tonyday567@gmail.com
-homepage: https://github.com/tonyday567/circuits-spectrum#readme
-bug-reports: https://github.com/tonyday567/circuits-spectrum/issues
-synopsis: Spectral tensor operations, functionals, adelic witnesses and placed prices.
+homepage: https://github.com/tonyday567/circuits-atg#readme
+bug-reports: https://github.com/tonyday567/circuits-atg/issues
+synopsis: Arithmetic tensor geometry, local functionals and exact witnesses.
 description:
   Fixed-shape Harpie tensors with independent matrix restrictions, diagonal
   direct sums, exact rank certificates, planar wire-network prices,
   certified restriction-and-sum compressions, spectral-height
   frequency-window measurements, moment-polytope entropy functionals,
-  fixed-support Strassen bounds, scalar adelic comparison and
-  asymptotic-restriction screening.
+  fixed-support Strassen bounds, scalar adelic comparison,
+  asymptotic-restriction screening, exact abc arithmetic, canonical free
+  exponential rings and fixed-capacity sparse vector polynomials.
 
 build-type: Simple
 tested-with:
@@ -26,7 +27,7 @@ tested-with:
 
 source-repository head
   type: git
-  location: https://github.com/tonyday567/circuits-spectrum
+  location: https://github.com/tonyday567/circuits-atg
 
 common ghc-options-stanza
   ghc-options:
@@ -44,33 +45,37 @@ library
   default-language: GHC2024
   hs-source-dirs: src
   exposed-modules:
-    Circuit.Spectrum
-    Circuit.Spectrum.Adelic
-    Circuit.Spectrum.Compression
-    Circuit.Spectrum.Functional
-    Circuit.Spectrum.Measurement
-    Circuit.Spectrum.Price
-    Circuit.Spectrum.Rank
-    Circuit.Spectrum.Restriction
-    Circuit.Spectrum.Support
-    Circuit.Spectrum.Tensor
+    Circuit.ATG
+    Circuit.ATG.Abc
+    Circuit.ATG.Adelic
+    Circuit.ATG.Compression
+    Circuit.ATG.ExponentialRing
+    Circuit.ATG.Functional
+    Circuit.ATG.Measurement
+    Circuit.ATG.PolyA
+    Circuit.ATG.Price
+    Circuit.ATG.Rank
+    Circuit.ATG.Restriction
+    Circuit.ATG.Support
+    Circuit.ATG.Tensor
 
   build-depends:
     base >=4.20 && <5,
+    containers >=0.6 && <0.9,
     harpie >=0.3.1 && <0.4,
     numhask >=0.14 && <0.15,
     numhask-space >=0.15 && <0.16,
 
   default-extensions: RebindableSyntax
 
-executable circuits-spectrum-axioma
+executable circuits-atg-axioma
   import: ghc-options-stanza
   default-language: GHC2024
-  main-is: circuits-spectrum-axioma.hs
+  main-is: circuits-atg-axioma.hs
   hs-source-dirs: app
   build-depends:
     base >=4.20 && <5,
-    circuits-spectrum,
+    circuits-atg,
     harpie >=0.3.1 && <0.4,
     numhask >=0.14 && <0.15,
     numhask-space >=0.15 && <0.16,

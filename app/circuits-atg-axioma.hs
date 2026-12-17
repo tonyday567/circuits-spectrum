@@ -5,12 +5,13 @@
 -- | Exact deterministic witnesses for spectral tensor operations.
 module Main (main) where
 
-import Circuit.Spectrum
+import Circuit.ATG
 import Data.List.NonEmpty (NonEmpty (..))
-import Data.Maybe (isNothing)
+import Data.Maybe (fromMaybe, isNothing)
 import Harpie.Fixed qualified as F
 import NumHask.Prelude
 import NumHask.Space.Point (Point (..))
+import Numeric.Natural (Natural)
 import System.Exit (exitFailure)
 
 data Check = Check String Bool
@@ -66,6 +67,14 @@ intervalPolytope = MomentPolytope (Marginals (Triple [1, 0] [1] [1]) :| [Margina
         Halfspace (Marginals (Triple [1, 0] [0] [0])) 1
       ]
 
+poly2 :: [(Natural, Int)] -> PolyA 2 Int
+poly2 = fromMaybe (error "invalid two-term polynomial witness") . fromTermsA
+
+polyP, polyQ, polyLinear :: PolyA 2 Int
+polyP = poly2 [(0, 1), (2, 3)]
+polyQ = poly2 [(1, 4), (2, -3)]
+polyLinear = poly2 [(0, 1), (1, 1)]
+
 near :: Double -> Double -> Bool
 near x y = abs (x - y) < 1e-10
 
@@ -93,6 +102,19 @@ checks =
     Check "quantum entropy uses the supplied moment polytope" (case supportPolytope wTensor of Just polytope -> validMomentPolytope 1e-12 uniformWeights polytope && near (entropyValue (quantumResult (quantumEntropy uniformWeights polytope))) (logBase 2 3 - 2 / 3); Nothing -> False),
     Check "prime factorization and scalar scaling satisfy the product formula" (primeExponents 360 == [(2, 3), (3, 2), (5, 1)] && case scalarLocals 360 of Just locals -> near (scalarProductSum locals) 0 && near (scalarProductSum (scaleScalarLocals 2.5 locals)) 0; Nothing -> False),
     Check "diagonal adelic gap grows and respects its height bound" (case (diagonalAdelic 2 1 1, diagonalAdelic 2 5 1) of (Just small, Just large) -> near (diagonalLocalLog small) (log 1.5) && diagonalGap large > diagonalGap small && diagonalGap large <= diagonalHeightBound large && isNothing (diagonalAdelic 4 1 1) && isNothing (scalarLocals 0); _ -> False),
+    Check "abc radicals count each prime once" (radical 360 == Just 30 && radical 12 == Just 6 && radical 0 == Nothing),
+    Check "the Reyssat triple has its exact radical and independent quality" (case abcTriple 2 6436341 6436343 of Just triple -> abcRadical triple == 15042 && near (abcQuality triple) 1.6299116841270482; Nothing -> False),
+    Check "abc validation rejects noncoprime and nonsum inputs" (isNothing (abcTriple 2 4 6) && isNothing (abcTriple 1 2 4)),
+    Check "effective abc thresholds retain the exact symbolic tower" (effectiveThreshold 1 == Just (Tower 6 2000000000000000) && effectiveThreshold (1 / 3) == Just (Tower 6 4000000000000000) && isNothing (effectiveThreshold 0)),
+    Check "free exponentials normalize sums products and zero exactly" (let x = generator 'x'; y = generator 'y' in exponential (x + y) == exponential x * exponential y && exponential (x - x) == one && exponential x * exponential (negate x) == one),
+    Check "free exponential arithmetic combines ring terms and generator powers" (let x = generator 'x'; y = generator 'y' in x * y + y * x == 2 * x * y && freeTerms (x * x) == [ExpTerm 1 [('x', 2)] Nothing]),
+    Check "the free ring keeps Terza's quotient relations nonzero" (let p = generator "pi"; i = generator "i" in i * i + one /= zero && exponential (i * p) + one /= zero),
+    Check "NumHask evaluation interprets the initial exponential tower" (let e = exponential (one :: FreeExp Char) in near (evalExp (const 0) e) 2.718281828459045 && near (evalExp (const 0) (exponential e)) 15.154262241479262),
+    Check "PolyA normalizes ordered terms and rejects insufficient capacity" (termsA polyP == [(0, 1), (2, 3)] && degreeA polyP == Just 2 && coefficientA polyP 1 == 0 && isNothing (fromTermsA [(0, 1), (1, 1)] :: Maybe (PolyA 1 Int))),
+    Check "PolyA ordered addition removes cancellations and negatives" (termsA (addA polyP polyQ) == [(0, 1), (1, 4)] && termsA (addA polyP (negateA polyP)) == []),
+    Check "PolyA convolution and differentiation retain exact coefficients" (termsA (multiplyA polyLinear polyLinear) == [(0, 1), (1, 2), (2, 1)] && termsA (derivativeA (multiplyA polyLinear polyLinear)) == [(0, 2), (1, 2)]),
+    Check "PolyA zero one and zero-capacity multiplication are canonical" (termsA (zeroA :: PolyA 0 Int) == [] && degreeA (zeroA :: PolyA 0 Int) == Nothing && termsA (oneA :: PolyA 1 Int) == [(0, 1)] && termsA (multiplyA (zeroA :: PolyA 0 Int) polyLinear) == []),
+    Check "PolyA dense conversion checks bounds and round-trips sparse terms" (densifyA @4 polyP == Just (F.array [1, 0, 3, 0]) && densifyA @2 polyP == Nothing && fmap (termsA . sparsifyA) (densifyA @4 polyP) == Just (termsA polyP)),
     Check "restriction screening detects obstructions in both directions" (pairClassification (screenPair 1e-9 [FunctionalPair "first weight" (\(Triple a _ _) -> a) (const 0.5)] [Triple 1 0 0, Triple 0 1 0]) == Incomparable),
     Check "rational simplex and crossing refinement preserve the sign bracket" (elem (Triple 0 (1 / 2) (1 / 2)) (simplexWeights 2) && let pair = FunctionalPair "first weight" (\(Triple a _ _) -> a) (const 0.5); (left, right) = refineCrossing 8 pair (Triple 1 0 0) (Triple 0 1 0) in functionalDifference pair left * functionalDifference pair right <= 0 && sum (fmap abs (liftA2 (-) right left)) < 0.01)
   ]
@@ -101,5 +123,5 @@ main :: IO ()
 main = do
   results <- traverse (\(Check name ok) -> putStrLn ((if ok then "PASS " else "FAIL ") <> name) >> pure ok) checks
   if and results
-    then putStrLn "circuits-spectrum witnesses passed"
-    else putStrLn "circuits-spectrum witnesses failed" >> exitFailure
+    then putStrLn "circuits-atg witnesses passed"
+    else putStrLn "circuits-atg witnesses failed" >> exitFailure

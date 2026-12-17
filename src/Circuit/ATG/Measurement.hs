@@ -1,7 +1,7 @@
 {-# LANGUAGE RebindableSyntax #-}
 
 -- | Exact order profiles and local readings for spectral height inequalities.
-module Circuit.Spectrum.Measurement
+module Circuit.ATG.Measurement
   ( Window (..),
     Profile (..),
     profileMass,
@@ -24,7 +24,7 @@ import Prelude qualified as P
 -- >>> :set -XRebindableSyntax
 -- >>> import Data.List.NonEmpty (NonEmpty (..))
 -- >>> import NumHask.Prelude
--- >>> import Circuit.Spectrum.Measurement
+-- >>> import Circuit.ATG.Measurement
 -- >>> let d = Profile (Window 1 2 2 :| [Window 2 5 1])
 -- >>> let x = Profile (Window 1 4 2 :| [])
 

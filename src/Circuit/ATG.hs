@@ -1,0 +1,29 @@
+-- | Arithmetic tensor geometry, local functionals and exact number-theory witnesses.
+module Circuit.ATG
+  ( module Circuit.ATG.Abc,
+    module Circuit.ATG.ExponentialRing,
+    module Circuit.ATG.PolyA,
+    module Circuit.ATG.Tensor,
+    module Circuit.ATG.Rank,
+    module Circuit.ATG.Price,
+    module Circuit.ATG.Compression,
+    module Circuit.ATG.Measurement,
+    module Circuit.ATG.Functional,
+    module Circuit.ATG.Support,
+    module Circuit.ATG.Adelic,
+    module Circuit.ATG.Restriction,
+  )
+where
+
+import Circuit.ATG.Abc
+import Circuit.ATG.Adelic
+import Circuit.ATG.Compression
+import Circuit.ATG.ExponentialRing
+import Circuit.ATG.Functional
+import Circuit.ATG.Measurement
+import Circuit.ATG.PolyA
+import Circuit.ATG.Price
+import Circuit.ATG.Rank
+import Circuit.ATG.Restriction
+import Circuit.ATG.Support
+import Circuit.ATG.Tensor

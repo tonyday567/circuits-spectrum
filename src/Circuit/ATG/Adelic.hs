@@ -1,7 +1,7 @@
 {-# LANGUAGE RebindableSyntax #-}
 
 -- | Scalar product-formula arithmetic and the diagonal finite-place comparison witness over Q.
-module Circuit.Spectrum.Adelic
+module Circuit.ATG.Adelic
   ( Place (..),
     ScalarLocal (..),
     DiagonalAdelic (..),

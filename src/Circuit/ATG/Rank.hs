@@ -1,7 +1,7 @@
 {-# LANGUAGE RebindableSyntax #-}
 
 -- | Finite rank observations with independent exact factorization certificates.
-module Circuit.Spectrum.Rank
+module Circuit.ATG.Rank
   ( fullRank,
     certifyRank,
     geometricMeanRank,
@@ -21,7 +21,7 @@ import NumHask.Prelude
 -- >>> :set -XTypeApplications
 -- >>> import Harpie.Fixed qualified as F
 -- >>> import NumHask.Prelude
--- >>> import Circuit.Spectrum.Rank
+-- >>> import Circuit.ATG.Rank
 
 -- | Witness full rank through a nonzero LU diagonal.
 --

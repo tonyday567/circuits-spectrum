@@ -1,7 +1,7 @@
 {-# LANGUAGE RebindableSyntax #-}
 
 -- | Finite functional screening for asymptotic-restriction obstructions.
-module Circuit.Spectrum.Restriction
+module Circuit.ATG.Restriction
   ( FunctionalPair (..),
     Obstruction (..),
     DirectionScreen (..),
@@ -15,7 +15,7 @@ module Circuit.Spectrum.Restriction
   )
 where
 
-import Circuit.Spectrum.Functional (Triple (..))
+import Circuit.ATG.Functional (Triple (..))
 import Data.List.NonEmpty (NonEmpty (..))
 import Data.List.NonEmpty qualified as NE
 import NumHask.Prelude

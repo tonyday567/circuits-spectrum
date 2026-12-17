@@ -4,7 +4,7 @@
 {-# LANGUAGE TypeApplications #-}
 
 -- | Fixed-basis support polytopes and Strassen marginal-entropy bounds.
-module Circuit.Spectrum.Support
+module Circuit.ATG.Support
   ( SupportClaim (..),
     SupportEvaluation (..),
     TightBasis (..),
@@ -14,14 +14,14 @@ module Circuit.Spectrum.Support
   )
 where
 
-import Circuit.Spectrum.Functional
+import Circuit.ATG.Functional
 import Data.List.NonEmpty qualified as NE
+import Data.Proxy (Proxy (..))
 import GHC.Natural (naturalToInteger)
 import GHC.TypeNats (KnownNat, natVal)
 import Harpie.Fixed qualified as F
 import Harpie.Shape qualified as S
 import NumHask.Prelude
-import Data.Proxy (Proxy (..))
 
 data SupportIndex = SupportIndex Int Int Int
 

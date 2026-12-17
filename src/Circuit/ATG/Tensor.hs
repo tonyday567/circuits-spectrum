@@ -3,7 +3,7 @@
 {-# LANGUAGE UndecidableInstances #-}
 
 -- | Independent local restriction and diagonal direct sums for fixed-shape tensors.
-module Circuit.Spectrum.Tensor
+module Circuit.ATG.Tensor
   ( LocalMaps (..),
     restrict,
     directSum,
@@ -22,7 +22,7 @@ import NumHask.Prelude
 -- >>> :set -XTypeApplications
 -- >>> import Harpie.Fixed qualified as F
 -- >>> import NumHask.Prelude
--- >>> import Circuit.Spectrum.Tensor
+-- >>> import Circuit.ATG.Tensor
 
 -- | One independent matrix for every tensor site.
 data LocalMaps s t a where

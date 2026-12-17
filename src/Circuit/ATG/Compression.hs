@@ -1,7 +1,7 @@
 {-# LANGUAGE RebindableSyntax #-}
 
 -- | Exact restriction-and-sum compressions and their spectral price bounds.
-module Circuit.Spectrum.Compression
+module Circuit.ATG.Compression
   ( Restricted (..),
     CompressionTerm (..),
     Compression (..),
@@ -11,7 +11,7 @@ module Circuit.Spectrum.Compression
   )
 where
 
-import Circuit.Spectrum.Tensor (LocalMaps, restrict)
+import Circuit.ATG.Tensor (LocalMaps, restrict)
 import Data.List.NonEmpty (NonEmpty (..))
 import Harpie.Fixed qualified as F
 import Harpie.Shape qualified as S
@@ -28,8 +28,8 @@ import NumHask.Space.Point (Point)
 -- >>> import Harpie.Fixed qualified as F
 -- >>> import NumHask.Prelude
 -- >>> import NumHask.Space.Point (Point (..))
--- >>> import Circuit.Spectrum.Compression
--- >>> import Circuit.Spectrum.Tensor (LocalMaps (..))
+-- >>> import Circuit.ATG.Compression
+-- >>> import Circuit.ATG.Tensor (LocalMaps (..))
 
 -- | A supply tensor and independent local maps producing a common demand shape.
 data Restricted s a where

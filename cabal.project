@@ -1,5 +1,5 @@
 packages:
-  circuits-spectrum.cabal
+  circuits-atg.cabal
   ../harpie/harpie.cabal
   ../numhask/numhask.cabal
   ../numhask-space/numhask-space.cabal
