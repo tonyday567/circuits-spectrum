@@ -78,6 +78,10 @@ certifyCompression compression = compressionDemand compression == reconstruct co
 -- >>> let term1 = CompressionTerm (Restricted (embed1 :& embed1 :& NoMaps) (F.array @'[1, 1] [5])) 0
 -- >>> let compression = Compression (F.array [3, 0, 0, 5]) (term0 :| [term1])
 -- >>> compressionBound (Point 0 0 :| [Point 2 0]) compression
--- 2.0
-compressionBound :: NonEmpty (Point Double) -> Compression s a -> Double
-compressionBound sites (Compression _ terms) = maximum (termPrice <$> terms) + meanWidthPlanar (convexHull sites) * logBase 2 (fromIntegral (length terms))
+-- Just 2.0
+-- >>> compressionBound (Point 0 0 :| []) compression
+-- Nothing
+compressionBound :: forall s a. (S.KnownNats s, Eq a, Additive a, Multiplicative a) => NonEmpty (Point Double) -> Compression s a -> Maybe Double
+compressionBound sites compression@(Compression _ terms)
+  | length sites /= S.rankOf @s || not (certifyCompression compression) = Nothing
+  | otherwise = Just (maximum (termPrice <$> terms) + meanWidthPlanar (convexHull sites) * logBase 2 (fromIntegral (length terms)))

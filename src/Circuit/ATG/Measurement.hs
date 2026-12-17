@@ -3,7 +3,8 @@
 -- | Exact order profiles and local readings for spectral height inequalities.
 module Circuit.ATG.Measurement
   ( Window (..),
-    Profile (..),
+    Profile,
+    profile,
     profileMass,
     scalarContact,
     firstPivot,
@@ -15,7 +16,7 @@ module Circuit.ATG.Measurement
 where
 
 import Data.List (sortOn)
-import Data.List.NonEmpty (NonEmpty)
+import Data.List.NonEmpty (NonEmpty (..))
 import NumHask.Prelude
 import Prelude qualified as P
 
@@ -25,8 +26,8 @@ import Prelude qualified as P
 -- >>> import Data.List.NonEmpty (NonEmpty (..))
 -- >>> import NumHask.Prelude
 -- >>> import Circuit.ATG.Measurement
--- >>> let d = Profile (Window 1 2 2 :| [Window 2 5 1])
--- >>> let x = Profile (Window 1 4 2 :| [])
+-- >>> let Just d = profile (Window 1 2 2 :| [Window 2 5 1])
+-- >>> let Just x = profile (Window 1 4 2 :| [])
 
 -- | One positive-frequency window with a nonnegative reading order.
 --
@@ -42,6 +43,23 @@ data Window = Window
 -- | A compactly supported order profile with finitely many marked windows.
 newtype Profile = Profile (NonEmpty Window)
   deriving (Eq, Show)
+
+-- | Construct ordered, nonoverlapping positive-frequency windows with positive total order.
+--
+-- >>> profile (Window 1 2 1 :| [Window 1 2 1])
+-- Nothing
+profile :: NonEmpty Window -> Maybe Profile
+profile windows = case sortOn windowLower (toList windows) of
+  [] -> Nothing
+  first : rest
+    | all validWindow ordered && nonoverlapping ordered && any ((> 0) . windowOrder) ordered -> Just (Profile (first :| rest))
+    | otherwise -> Nothing
+    where
+      ordered = first : rest
+  where
+    validWindow (Window lower upper order) = lower > 0 && upper > lower && order >= 0
+    nonoverlapping (Window _ upper _ : rest@(Window lower _ _ : _)) = upper <= lower && nonoverlapping rest
+    nonoverlapping _ = True
 
 -- | Profile mass against @dR(u) = du/u²@.
 --
@@ -82,17 +100,24 @@ shiftedOverlap p k (Window l h b) (Window l' h' b')
 -- @a(z)a(z/p^k)@ integrated against @dR@.
 --
 -- >>> scalarContact 2 d
--- 13 :% 20
+-- Just (13 :% 20)
 -- >>> scalarContact 3 d
--- 4 :% 15
+-- Just (4 :% 15)
 -- >>> scalarContact 2 x
--- 1 :% 1
+-- Just (1 :% 1)
 -- >>> scalarContact 3 x
--- 1 :% 3
+-- Just (1 :% 3)
 -- >>> scalarContact 7 d
--- 0 :% 1
-scalarContact :: Integer -> Profile -> Rational
-scalarContact p (Profile windows) = go one zero
+-- Just (0 :% 1)
+-- >>> scalarContact 1 d
+-- Nothing
+scalarContact :: Integer -> Profile -> Maybe Rational
+scalarContact p orderProfile
+  | not (isPrime p) = Nothing
+  | otherwise = Just (contact p orderProfile)
+
+contact :: Integer -> Profile -> Rational
+contact p (Profile windows) = go one zero
   where
     ws = toList windows
     lower = minimum (windowLower <$> ws)
@@ -100,6 +125,9 @@ scalarContact p (Profile windows) = go one zero
     go k acc
       | fromIntegral (p P.^ k) * lower >= upper = acc
       | otherwise = go (k + one) (acc + sum [shiftedOverlap p k w w' | w <- ws, w' <- ws])
+
+isPrime :: Integer -> Bool
+isPrime p = p >= 2 && all (\d -> p `P.rem` d /= 0) (takeWhile (\d -> d * d <= p) [2 ..])
 
 reciprocalWindows :: Profile -> [Window]
 reciprocalWindows (Profile windows) = sortOn windowLower (invert <$> toList windows)
@@ -114,9 +142,9 @@ doubleWindow (Window l h b) = (fromRatio l, fromRatio h, fromIntegral b)
 
 -- | Same-mark archimedean form on reciprocal-frequency windows.
 sameMarkForm :: Double -> Profile -> Double
-sameMarkForm gamma profile = sum (own <$> ws) + sum (cross <$> pairs ws)
+sameMarkForm gamma orderProfile = sum (own <$> ws) + sum (cross <$> pairs ws)
   where
-    ws = doubleWindow <$> reciprocalWindows profile
+    ws = doubleWindow <$> reciprocalWindows orderProfile
     own (l, h, b) = b * b / 2 * (f h - f l - f (h - l) - (h - l) * gamma)
     cross ((l, h, b), (l', h', b')) = -(b * b' / 2 * (f (h' - l) - f (l' - l) - f (h' - h) + f (l' - h)))
     pairs [] = []
@@ -124,15 +152,17 @@ sameMarkForm gamma profile = sum (own <$> ws) + sum (cross <$> pairs ws)
 
 -- | Positive-sign reflection majorant on all ordered window pairs.
 reflectionMajorant :: Profile -> Double
-reflectionMajorant profile = sum (term <$> pairs)
+reflectionMajorant orderProfile = sum (term <$> pairs)
   where
-    ws = doubleWindow <$> reciprocalWindows profile
+    ws = doubleWindow <$> reciprocalWindows orderProfile
     pairs = (,) <$> ws <*> ws
     term ((l, h, b), (l', h', b')) = b * b' / 4 * (f (h + h') - f (h + l') - f (l + h') + f (l + l'))
 
 -- | Combined archimedean and finite-prime offset, normalized by twice the
 -- profile mass. The first argument is @γ + log(2π)@.
-heightOffset :: Double -> [Integer] -> Profile -> Double
-heightOffset gamma primes profile = (sameMarkForm gamma profile + reflectionMajorant profile + finite) / (2 * fromRatio (profileMass profile))
+heightOffset :: Double -> [Integer] -> Profile -> Maybe Double
+heightOffset gamma primes orderProfile
+  | not (all isPrime primes) = Nothing
+  | otherwise = Just ((sameMarkForm gamma orderProfile + reflectionMajorant orderProfile + finite) / (2 * fromRatio (profileMass orderProfile)))
   where
-    finite = sum [fromRatio (scalarContact p profile) * log (fromIntegral p) | p <- primes]
+    finite = sum [fromRatio (contact p orderProfile) * log (fromIntegral p) | p <- primes]

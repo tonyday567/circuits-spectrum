@@ -6,7 +6,10 @@
 module Circuit.ATG.Price
   ( Placed (..),
     restrictPlaced,
-    Wire (..),
+    Wire,
+    wire,
+    wireSites,
+    wireDimension,
     wirePrice,
     networkPrice,
   )
@@ -47,9 +50,19 @@ data Wire = Wire
   }
   deriving (Eq, Show)
 
+-- | Construct a wire with a positive label dimension.
+--
+-- >>> wire (Point 0 0 :| [Point 3 4]) 0
+-- Nothing
+wire :: NonEmpty (Point Double) -> Int -> Maybe Wire
+wire sites dimension
+  | dimension <= 0 = Nothing
+  | otherwise = Just (Wire sites dimension)
+
 -- | Log-base-two wire price: planar mean width times the label dimension's logarithm.
 --
--- >>> wirePrice (Wire (Point 0 0 :| [Point 3 4]) 2)
+-- >>> let Just w = wire (Point 0 0 :| [Point 3 4]) 2
+-- >>> wirePrice w
 -- 5.0
 wirePrice :: Wire -> Double
 wirePrice (Wire sites dimension) = meanWidthPlanar (convexHull sites) * logBase 2 (fromIntegral dimension)

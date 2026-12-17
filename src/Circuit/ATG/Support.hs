@@ -3,7 +3,7 @@
 {-# LANGUAGE ScopedTypeVariables #-}
 {-# LANGUAGE TypeApplications #-}
 
--- | Fixed-basis support polytopes and Strassen marginal-entropy bounds.
+-- | Fixed-basis support polytopes and Strassen marginal-entropy approximations.
 module Circuit.ATG.Support
   ( SupportClaim (..),
     SupportEvaluation (..),
@@ -25,7 +25,7 @@ import NumHask.Prelude
 
 data SupportIndex = SupportIndex Int Int Int
 
-data SupportClaim = FixedBasisUpperBound | TightStrassenValue
+data SupportClaim = FixedBasisApproximation | TightBasisApproximation
   deriving (Eq, Show)
 
 data SupportEvaluation = SupportEvaluation
@@ -54,13 +54,13 @@ supportPolytope tensor = do
     nonzero (SupportIndex i j l) = F.index tensor (S.UnsafeFins [i, j, l]) /= zero
     vertex (SupportIndex i j l) = Marginals (Triple (oneHot n i) (oneHot m j) (oneHot k l))
 
--- | A fixed-support upper bound on Strassen's logarithmic support functional.
+-- | Approximate Strassen's logarithmic support functional in a fixed basis.
 fixedSupportEntropy :: (KnownNat n, KnownNat m, KnownNat k, Eq a, Additive a) => Triple Double -> F.Array '[n, m, k] a -> Maybe SupportEvaluation
-fixedSupportEntropy weights tensor = evaluateSupport FixedBasisUpperBound weights tensor
+fixedSupportEntropy weights tensor = evaluateSupport FixedBasisApproximation weights tensor
 
--- | The Strassen value when tightness makes the supplied basis optimal.
+-- | Approximate the Strassen value when tightness makes the supplied basis optimal.
 tightStrassenEntropy :: (KnownNat n, KnownNat m, KnownNat k, Eq a, Additive a) => TightBasis -> Triple Double -> F.Array '[n, m, k] a -> Maybe SupportEvaluation
-tightStrassenEntropy TightBasis = evaluateSupport TightStrassenValue
+tightStrassenEntropy TightBasis = evaluateSupport TightBasisApproximation
 
 evaluateSupport :: (KnownNat n, KnownNat m, KnownNat k, Eq a, Additive a) => SupportClaim -> Triple Double -> F.Array '[n, m, k] a -> Maybe SupportEvaluation
 evaluateSupport claim weights tensor = do

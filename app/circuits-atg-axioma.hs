@@ -48,10 +48,10 @@ pairCompression = Compression (F.array [3, 0, 0, 5]) (term0 :| [term1])
     term1 = CompressionTerm (Restricted (embed1 :& embed1 :& NoMaps) (F.array @'[1, 1] [5])) 0
 
 triangle :: Wire
-triangle = Wire (Point 0 0 :| [Point 0.5 (sqrt 3 / 2), Point 1 0]) 2
+triangle = fromMaybe (error "invalid triangle witness") (wire (Point 0 0 :| [Point 0.5 (sqrt 3 / 2), Point 1 0]) 2)
 
 measurementProfile :: Profile
-measurementProfile = Profile (Window 1 3 one :| [])
+measurementProfile = fromMaybe (error "invalid measurement profile") (profile (Window 1 3 one :| []))
 
 uniformWeights :: Triple Double
 uniformWeights = Triple (1 / 3) (1 / 3) (1 / 3)
@@ -84,21 +84,23 @@ checks =
     Check "identity local maps preserve the tensor" (restrict (F.ident :& F.ident :& NoMaps) tensor == tensor),
     Check "placed restriction retains sites and restricts the tensor" (case restrictPlaced maps placedExample of Placed sites a -> sites == placedSites placedExample && a == expectedRestriction),
     Check "direct sum creates separate local blocks" (directSum (F.ident @[2, 2]) (F.array @[1, 1] [7] :: F.Array '[1, 1] Int) == F.array [1, 0, 0, 0, 1, 0, 0, 0, 7]),
+    Check "shared labels multiply dimensions and tensor powers group copies locally" (let binary = sharedLabel @[2, 2, 2] :: F.Array '[2, 2, 2] Int; ternary = sharedLabel @[3, 3, 3] :: F.Array '[3, 3, 3] Int in tensorProduct binary ternary == sharedLabel @[6, 6, 6] && tensorPower @2 binary == sharedLabel @[4, 4, 4] && tensorPower @0 binary == F.array @[1, 1, 1] [1]),
+    Check "diagonal flattening has exact rank two and valid Frobenius norms" (let diagonalTensor = sharedLabel @[2, 2, 2] :: F.Array '[2, 2, 2] Integer; left = F.ident @[2, 2]; right = F.array @[2, 4] [1, 0, 0, 0, 0, 0, 0, 1] in certifyCutRank [0] diagonalTensor left right && flattenCut @3 @4 [0] diagonalTensor == Nothing && flattenCut @2 @4 [0, 0] diagonalTensor == Nothing && frobeniusSquared diagonalTensor == 2 && frobeniusNorm (F.array @'[2] [3, 4] :: F.Array '[2] Double) == 5),
     Check "restricted supply terms reconstruct their demand exactly" (certifyCompression pairCompression && reconstruct pairCompression == F.array [3, 0, 0, 5]),
     Check "compression certification detects a changed demand" (not (certifyCompression (pairCompression {compressionDemand = F.array [3, 0, 0, 6]}))),
-    Check "compression bound prices the direct-sum overhead" (near (compressionBound (Point 0 0 :| [Point 2 0]) pairCompression) 2),
+    Check "compression bound prices certified direct-sum overhead at the right arity" (compressionBound (Point 0 0 :| [Point 2 0]) pairCompression == Just 2 && compressionBound (Point 0 0 :| []) pairCompression == Nothing && compressionBound (Point 0 0 :| [Point 2 0]) (pairCompression {compressionDemand = F.array [3, 0, 0, 6]}) == Nothing),
     Check "full rank rejects a singular matrix" (fullRank (F.ident @[2, 2] :: F.Array '[2, 2] Rational) && not (fullRank (F.konst @[2, 2] one :: F.Array '[2, 2] Rational))),
     Check "rank certificate accepts exact factors and rejects wrong factors" (certifyRank (F.ident @[2, 2]) (F.ident @[2, 2]) (F.ident @[2, 2]) && not (certifyRank (F.ident @[2, 2]) (F.ident @[2, 2]) (F.konst @[2, 2] zero))),
     Check "direct-sum rank mean is three rather than two sqrt two" (near (geometricMeanRank 3 3) 3 && not (near 3 (2 * sqrt 2))),
     Check "triangle wire price is three halves" (near (wirePrice triangle) 1.5),
-    Check "independent wire prices add" (near (networkPrice [triangle, Wire (Point 0 0 :| [Point 1 0]) 4]) 3.5),
+    Check "independent wire prices add and dimensions are positive" (near (networkPrice [triangle, fromMaybe (error "invalid unit wire") (wire (Point 0 0 :| [Point 1 0]) 4)]) 3.5 && wire (Point 0 0 :| [Point 1 0]) 0 == Nothing),
     Check "profile mass integrates reading order against dR" (profileMass measurementProfile == 2 / 3),
-    Check "scalar contact detects the shifted overlap and misses other primes" (scalarContact 2 measurementProfile == 1 / 6 && scalarContact 3 measurementProfile == zero),
+    Check "scalar contact detects shifted overlap and rejects nonprimes" (scalarContact 2 measurementProfile == Just (1 / 6) && scalarContact 3 measurementProfile == Just zero && scalarContact 1 measurementProfile == Nothing && profile (Window 1 2 1 :| [Window 1 2 1]) == Nothing),
     Check "isolated pivots attain exact first and second layer bounds" (firstPivot 4 4 == 2 && secondPivot 4 1 4 == one),
-    Check "height offset combines both kernels with finite scalar contact" (near (heightOffset (0.5772156649015329 + log (2 * pi)) [2] measurementProfile) (-0.21303095417660312)),
+    Check "height offset combines both kernels with finite scalar contact" (fmap (near (-0.21303095417660312)) (heightOffset (0.5772156649015329 + log (2 * pi)) [2] measurementProfile) == Just True),
     Check "marginal polytope validates weights normalization and facets" (validMomentPolytope 1e-12 (Triple 1 0 0) intervalPolytope && supportFunction (Marginals (Triple [1, 0] [0] [0])) intervalPolytope == 1),
-    Check "W fixed support reaches the binary entropy value" (case fixedSupportEntropy uniformWeights wTensor of Just result -> near (entropyValue (supportResult result)) (logBase 2 3 - 2 / 3) && supportClaim result == FixedBasisUpperBound && entropyGap (supportResult result) < 1e-5; Nothing -> False),
-    Check "tight W support carries the Strassen value tag" (case tightStrassenEntropy TightBasis uniformWeights wTensor of Just result -> near (entropyValue (supportResult result)) (logBase 2 3 - 2 / 3) && supportClaim result == TightStrassenValue; Nothing -> False),
+    Check "W fixed support reaches the binary entropy value" (case fixedSupportEntropy uniformWeights wTensor of Just result -> near (entropyValue (supportResult result)) (logBase 2 3 - 2 / 3) && supportClaim result == FixedBasisApproximation && entropyGap (supportResult result) < 1e-5; Nothing -> False),
+    Check "tight W support carries the approximation tag" (case tightStrassenEntropy TightBasis uniformWeights wTensor of Just result -> near (entropyValue (supportResult result)) (logBase 2 3 - 2 / 3) && supportClaim result == TightBasisApproximation; Nothing -> False),
     Check "quantum entropy uses the supplied moment polytope" (case supportPolytope wTensor of Just polytope -> validMomentPolytope 1e-12 uniformWeights polytope && near (entropyValue (quantumResult (quantumEntropy uniformWeights polytope))) (logBase 2 3 - 2 / 3); Nothing -> False),
     Check "prime factorization and scalar scaling satisfy the product formula" (primeExponents 360 == [(2, 3), (3, 2), (5, 1)] && case scalarLocals 360 of Just locals -> near (scalarProductSum locals) 0 && near (scalarProductSum (scaleScalarLocals 2.5 locals)) 0; Nothing -> False),
     Check "diagonal adelic gap grows and respects its height bound" (case (diagonalAdelic 2 1 1, diagonalAdelic 2 5 1) of (Just small, Just large) -> near (diagonalLocalLog small) (log 1.5) && diagonalGap large > diagonalGap small && diagonalGap large <= diagonalHeightBound large && isNothing (diagonalAdelic 4 1 1) && isNothing (scalarLocals 0); _ -> False),
