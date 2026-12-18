@@ -5,16 +5,21 @@ module Circuit.ATG.Rank
   ( fullRank,
     certifyRank,
     certifyCutRank,
+    rationalRank,
+    modularRank,
     geometricMeanRank,
   )
 where
 
+import Circuit.ATG.Adelic (primeExponents)
 import Circuit.ATG.Tensor (flattenCut)
+import Data.List (delete, find)
 import GHC.TypeNats (KnownNat)
 import Harpie.Fixed qualified as F
 import Harpie.Fixed.Field (luM)
 import Harpie.Shape qualified as S
 import NumHask.Prelude
+import Prelude qualified as P
 
 -- $setup
 -- >>> :m -Prelude
@@ -51,6 +56,67 @@ certifyRank a l r = F.mult l r == a && fullRank (fmap (fromInteger :: Integer ->
 -- False
 certifyCutRank :: forall m n r s. (KnownNat m, KnownNat n, KnownNat r, S.KnownNats s, S.KnownNats '[m, n], S.KnownNats '[m, r], S.KnownNats '[r, n]) => [Int] -> F.Array s Integer -> F.Array '[m, r] Integer -> F.Array '[r, n] Integer -> Bool
 certifyCutRank axes tensor left right = maybe False (\matrix -> certifyRank matrix left right) (flattenCut @m @n axes tensor)
+
+matrixColumns :: [[a]] -> Maybe Int
+matrixColumns [] = Just 0
+matrixColumns rows@(first : _)
+  | all ((== length first) . length) rows = Just (length first)
+  | otherwise = Nothing
+
+rankWith :: (Eq a) => (a -> Bool) -> (a -> a) -> (a -> a -> a) -> (a -> a -> a) -> [[a]] -> Maybe Int
+rankWith isZero inverse subtractEntry multiplyEntry rows = do
+  columns <- matrixColumns rows
+  pure (go columns 0 rows)
+  where
+    go columns column current
+      | column >= columns = 0
+      | otherwise = case find (not . isZero . (!! column)) current of
+          Nothing -> go columns (column + 1) current
+          Just pivotRow ->
+            let pivot = pivotRow !! column
+                inversePivot = inverse pivot
+                eliminate row = zipWith (\x y -> subtractEntry x (multiplyEntry (multiplyEntry (row !! column) inversePivot) y)) row pivotRow
+                remaining = delete pivotRow current
+             in 1 + go columns (column + 1) (fmap eliminate remaining)
+
+-- | Exact rank of a rectangular rational matrix by Gaussian elimination.
+-- Empty matrices have rank zero; ragged matrices are rejected.
+--
+-- >>> rationalRank [[1,0],[1,2]]
+-- Just 2
+-- >>> rationalRank [[1,2],[2,4]]
+-- Just 1
+-- >>> rationalRank [[1],[2,3]]
+-- Nothing
+rationalRank :: [[Rational]] -> Maybe Int
+rationalRank = rankWith (== 0) recip (-) (*)
+
+powerMod :: Integer -> Integer -> Integer -> Integer
+powerMod _ 0 _ = 1
+powerMod base power modulus
+  | even power = powerMod ((base * base) `P.mod` modulus) (power `P.div` 2) modulus
+  | otherwise = (base * powerMod base (power - 1) modulus) `P.mod` modulus
+
+-- | Exact rank over the prime field with the supplied modulus.
+--
+-- >>> modularRank 2 [[1,0],[1,2]]
+-- Just 1
+-- >>> modularRank 3 [[1,0],[1,2]]
+-- Just 2
+-- >>> modularRank 4 [[1]]
+-- Nothing
+modularRank :: Integer -> [[Integer]] -> Maybe Int
+modularRank modulus rows
+  | not prime = Nothing
+  | otherwise = rankWith (== 0) inverse subtractEntry multiplyEntry reduced
+  where
+    prime = case primeExponents modulus of
+      [(factor, 1)] -> factor == modulus
+      _ -> False
+    reduced = fmap (fmap (`P.mod` modulus)) rows
+    inverse value = powerMod value (modulus - 2) modulus
+    subtractEntry x y = (x - y) `P.mod` modulus
+    multiplyEntry x y = (x * y) `P.mod` modulus
 
 -- | Geometric mean of two finite cut-rank observations.
 --

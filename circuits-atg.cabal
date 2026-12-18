@@ -20,7 +20,10 @@ description:
   exponential rings, fixed-capacity sparse vector polynomials, exact Lagrange
   evaluation and interpolation, stable spectral smooth maxima, planar
   placement bounds, exact two-error decompositions, arithmetic rank and planar
-  bounds, modular comparison, quadratic traces and arithmetic transfer.
+  bounds, modular comparison, quadratic traces and arithmetic transfer, and
+  arithmetic slice-rank bounds, rational tensor heights and adelic comparison,
+  inspection and hidden-position application models, sparse value tensors and
+  masked digits, and vanishing-order filtrations and polynomial orbit tests.
 
 build-type: Simple
 tested-with:
@@ -53,19 +56,24 @@ library
     Circuit.ATG.Adelic
     Circuit.ATG.Compression
     Circuit.ATG.ExponentialRing
+    Circuit.ATG.Filtration
     Circuit.ATG.Functional
+    Circuit.ATG.Inspection
     Circuit.ATG.Measurement
     Circuit.ATG.Modular
     Circuit.ATG.Planar
     Circuit.ATG.PolyA
+    Circuit.ATG.Position
     Circuit.ATG.Price
     Circuit.ATG.Rank
     Circuit.ATG.Restriction
+    Circuit.ATG.SliceRank
     Circuit.ATG.Spectral
     Circuit.ATG.Support
     Circuit.ATG.Tensor
-    Circuit.ATG.TwoError
     Circuit.ATG.Transfer
+    Circuit.ATG.TwoError
+    Circuit.ATG.Value
 
   build-depends:
     base >=4.20 && <5,

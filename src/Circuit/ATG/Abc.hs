@@ -7,6 +7,8 @@ module Circuit.ATG.Abc
     abcTriple,
     abcRadical,
     abcQuality,
+    abcHeightRatio,
+    abcMargin,
     Tower (..),
     effectiveThreshold,
   )
@@ -70,6 +72,18 @@ abcRadical (AbcTriple a b c) = radicalFactors (a * b * c)
 -- 1.0
 abcQuality :: AbcTriple -> Double
 abcQuality triple = logBase (fromIntegral (abcRadical triple)) (fromIntegral (abcC triple))
+
+-- | The normalized radical height @R/H = log rad(abc) / log c@.
+abcHeightRatio :: AbcTriple -> Double
+abcHeightRatio = (1 /) . abcQuality
+
+-- | The largest margin @eta@ satisfying @R <= (1-eta)H@.
+--
+-- >>> let Just triple = abcTriple 3 125 128
+-- >>> (abcRadical triple, abcHeightRatio triple > 0.7 && abcHeightRatio triple < 0.702, abcMargin triple > 0.298 && abcMargin triple < 0.3)
+-- (30,True,True)
+abcMargin :: AbcTriple -> Double
+abcMargin triple = 1 - abcHeightRatio triple
 
 -- | The unevaluated binary tower @tow_height(argument)@.
 data Tower = Tower
