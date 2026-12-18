@@ -1,10 +1,14 @@
 {-# LANGUAGE RebindableSyntax #-}
 
--- | Exact two-error decompositions and Chapter 8's arithmetic rank bound.
+-- | Exact two-error decompositions and shared arithmetic error bounds.
 module Circuit.ATG.TwoError
   ( TwoError (..),
     twoError,
     rankOneImpostor,
+    nearestDivisible,
+    ErrorRates (..),
+    errorRates,
+    validErrorRates,
     RankBound (..),
     rankBound,
   )
@@ -116,6 +120,57 @@ rankOneImpostor divisibleBits
     dyadicPower power
       | power >= 0 = fromInteger (powerOfTwo power)
       | otherwise = 1 / fromInteger (powerOfTwo (negate power))
+
+-- | Choose a nearest multiple of @2^q@, breaking exact ties toward positive infinity.
+--
+-- >>> nearestDivisible 5 ((-64) - 1 / 8)
+-- Just ((-64) :% 1)
+nearestDivisible :: Int -> Rational -> Maybe Rational
+nearestDivisible divisibleBits value
+  | divisibleBits < 1 || denominator value == 0 = Nothing
+  | otherwise = Just (fromInteger (step * nearestInteger (canonical / fromInteger step)))
+  where
+    canonical = reduce (numerator value) (denominator value)
+    step = powerOfTwo divisibleBits
+    nearestInteger x =
+      let n = numerator x
+          d = denominator x
+          (whole, remainder) = P.divMod n d
+       in if 2 * remainder >= d then whole + 1 else whole
+
+-- | Norm, denominator and surviving rates shared by Chapters 9 and 10.
+data ErrorRates = ErrorRates
+  { normPenalty :: Double,
+    denominatorPenalty :: Double,
+    survivingFraction :: Double
+  }
+  deriving (Eq, Show)
+
+-- | Check finite nonnegative penalties and a positive surviving rate.
+validErrorRates :: ErrorRates -> Bool
+validErrorRates rates =
+  all finite [normPenalty rates, denominatorPenalty rates, survivingFraction rates]
+    && normPenalty rates >= 0
+    && denominatorPenalty rates >= 0
+    && survivingFraction rates > 0
+
+-- | Compute @alpha = log2(1+3 epsilon)@, @beta = b/(b+q)@ and
+-- @theta = 1-alpha-beta@. A nonpositive theta is retained so callers can
+-- distinguish an inactive theorem from invalid numerical inputs.
+--
+-- >>> fmap denominatorPenalty (errorRates 1 99 0.001)
+-- Just 1.0e-2
+-- >>> fmap (\rates -> survivingFraction rates > 0 && survivingFraction rates < 1) (errorRates 1 99 0.001)
+-- Just True
+errorRates :: Int -> Int -> Double -> Maybe ErrorRates
+errorRates denominatorBits divisibleBits eps
+  | denominatorBits < 0 || divisibleBits < 1 || not (finite eps) || eps < 0 = Nothing
+  | not (all finite [alpha, beta, theta]) = Nothing
+  | otherwise = Just (ErrorRates alpha beta theta)
+  where
+    alpha = logBase 2 (1 + 3 * eps)
+    beta = fromIntegral denominatorBits / (fromIntegral denominatorBits + fromIntegral divisibleBits)
+    theta = 1 - alpha - beta
 
 -- | Integer lower bounds for @B = Z + G@ and for the approximation @Z@.
 data RankBound = RankBound

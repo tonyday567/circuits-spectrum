@@ -19,7 +19,8 @@ description:
   asymptotic-restriction screening, exact abc arithmetic, canonical free
   exponential rings, fixed-capacity sparse vector polynomials, exact Lagrange
   evaluation and interpolation, stable spectral smooth maxima, planar
-  placement bounds, exact two-error decompositions and arithmetic rank bounds.
+  placement bounds, exact two-error decompositions, arithmetic rank and planar
+  bounds, modular comparison, quadratic traces and arithmetic transfer.
 
 build-type: Simple
 tested-with:
@@ -54,6 +55,7 @@ library
     Circuit.ATG.ExponentialRing
     Circuit.ATG.Functional
     Circuit.ATG.Measurement
+    Circuit.ATG.Modular
     Circuit.ATG.Planar
     Circuit.ATG.PolyA
     Circuit.ATG.Price
@@ -63,6 +65,7 @@ library
     Circuit.ATG.Support
     Circuit.ATG.Tensor
     Circuit.ATG.TwoError
+    Circuit.ATG.Transfer
 
   build-depends:
     base >=4.20 && <5,

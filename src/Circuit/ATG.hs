@@ -5,10 +5,12 @@ module Circuit.ATG
     module Circuit.ATG.PolyA,
     module Circuit.ATG.Tensor,
     module Circuit.ATG.TwoError,
+    module Circuit.ATG.Transfer,
     module Circuit.ATG.Rank,
     module Circuit.ATG.Price,
     module Circuit.ATG.Compression,
     module Circuit.ATG.Measurement,
+    module Circuit.ATG.Modular,
     module Circuit.ATG.Planar,
     module Circuit.ATG.Functional,
     module Circuit.ATG.Support,
@@ -24,6 +26,7 @@ import Circuit.ATG.Compression
 import Circuit.ATG.ExponentialRing
 import Circuit.ATG.Functional
 import Circuit.ATG.Measurement
+import Circuit.ATG.Modular
 import Circuit.ATG.Planar
 import Circuit.ATG.PolyA
 import Circuit.ATG.Price
@@ -32,4 +35,5 @@ import Circuit.ATG.Restriction
 import Circuit.ATG.Spectral
 import Circuit.ATG.Support
 import Circuit.ATG.Tensor
+import Circuit.ATG.Transfer
 import Circuit.ATG.TwoError

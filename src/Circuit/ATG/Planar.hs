@@ -16,9 +16,13 @@ module Circuit.ATG.Planar
     maximumWireCost,
     oneHeavyPlacement,
     twoHeavyPlacement,
+    PlanarData (..),
+    planarTwoErrorBound,
+    wireCapacityBound,
   )
 where
 
+import Circuit.ATG.TwoError (ErrorRates (..), validErrorRates)
 import Data.List.NonEmpty (NonEmpty (..))
 import Data.List.NonEmpty qualified as NE
 import NumHask.Prelude
@@ -33,6 +37,7 @@ import Prelude qualified as P
 -- >>> import NumHask.Prelude
 -- >>> import NumHask.Space.Point (Point (..))
 -- >>> import Circuit.ATG.Planar
+-- >>> import Circuit.ATG.TwoError
 
 finite :: Double -> Bool
 finite value = not (P.isNaN value || P.isInfinite value)
@@ -156,3 +161,44 @@ twoHeavyPlacement a
       | a <= 2 = Triangle x x (2 * a / (a + 2))
       | otherwise = Triangle 0.5 0.5 1
     x = 2 / (a + 2)
+
+-- | Geometric inputs for the planar two-error estimate. Logarithms are base two.
+data PlanarData = PlanarData
+  { planarTargetWidth :: Double,
+    planarDiameter :: Double,
+    planarLogEntries :: Double,
+    planarSumScale :: Double
+  }
+  deriving (Eq, Show)
+
+validPlanarData :: ErrorRates -> PlanarData -> Bool
+validPlanarData rates (PlanarData width diameter logEntries sumScale) =
+  validErrorRates rates
+    && all finite [width, diameter, logEntries, sumScale]
+    && all (>= 0) [width, diameter, logEntries, sumScale]
+
+-- | Evaluate Chapter 9's cited lower bound on the planar supremum of the
+-- approximant. A positive surviving rate is required.
+--
+-- >>> let rates = ErrorRates 0 0 1
+-- >>> fmap (\bound -> bound > (-0.9) && bound < (-0.8)) (planarTwoErrorBound rates (PlanarData 1.5 1 3 1.5))
+-- Just True
+planarTwoErrorBound :: ErrorRates -> PlanarData -> Maybe Double
+planarTwoErrorBound rates geometry
+  | not (validPlanarData rates geometry) || not (finite result) = Nothing
+  | otherwise = Just result
+  where
+    result = survivingFraction rates * planarTargetWidth geometry - (normPenalty rates + denominatorPenalty rates) * planarDiameter geometry * planarLogEntries geometry - planarSumScale geometry * logBase 2 3
+
+-- | Include the direct-sum charge for a positive number of wire alternatives.
+--
+-- >>> let Just rates = errorRates 1 99 0.001
+-- >>> fmap (\bound -> bound > 1418 && bound < 1419) (wireCapacityBound rates (PlanarData 1500 1 3000 1.5) 1024)
+-- Just True
+wireCapacityBound :: ErrorRates -> PlanarData -> Int -> Maybe Double
+wireCapacityBound rates geometry alternatives
+  | alternatives <= 0 = Nothing
+  | otherwise = do
+      bound <- planarTwoErrorBound rates geometry
+      let result = bound - planarSumScale geometry * logBase 2 (fromIntegral alternatives)
+      if finite result then Just result else Nothing
