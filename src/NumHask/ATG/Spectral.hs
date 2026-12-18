@@ -1,16 +1,16 @@
 {-# LANGUAGE RebindableSyntax #-}
 
 -- | Stable smooth maxima and entropy bounds for logarithmic spectral values.
-module Circuit.ATG.Spectral
+module NumHask.ATG.Spectral
   ( smoothMaximum,
     entropyWeights,
     readableEntropyBound,
   )
 where
 
-import Circuit.ATG.Functional (shannonEntropy)
 import Data.List.NonEmpty (NonEmpty (..))
 import Data.List.NonEmpty qualified as NE
+import NumHask.ATG.Functional (shannonEntropy)
 import NumHask.Prelude
 import Prelude qualified as P
 
@@ -19,7 +19,7 @@ import Prelude qualified as P
 -- >>> :set -XRebindableSyntax
 -- >>> import Data.List.NonEmpty (NonEmpty (..))
 -- >>> import NumHask.Prelude
--- >>> import Circuit.ATG.Spectral
+-- >>> import NumHask.ATG.Spectral
 
 finite :: Double -> Bool
 finite value = not (P.isNaN value || P.isInfinite value)

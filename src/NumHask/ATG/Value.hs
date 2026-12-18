@@ -2,7 +2,7 @@
 
 -- | Value tensors, masked digits and normalized-excess formulas from Chapter 16.
 -- The prime-excess and adelic-comparison theorems remain cited inputs.
-module Circuit.ATG.Value
+module NumHask.ATG.Value
   ( labelMatrix,
     labelRank,
     valueTensor,
@@ -21,8 +21,8 @@ module Circuit.ATG.Value
   )
 where
 
-import Circuit.ATG.Adelic (primeExponents)
 import Data.List (nub)
+import NumHask.ATG.Adelic (primeExponents)
 import NumHask.Prelude
 import Prelude qualified as P
 
@@ -30,7 +30,7 @@ import Prelude qualified as P
 -- >>> :m -Prelude
 -- >>> :set -XRebindableSyntax
 -- >>> import NumHask.Prelude
--- >>> import Circuit.ATG.Value
+-- >>> import NumHask.ATG.Value
 
 finite :: Double -> Bool
 finite value = not (P.isNaN value || P.isInfinite value)

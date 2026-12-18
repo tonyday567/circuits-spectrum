@@ -4,7 +4,7 @@
 {-# LANGUAGE UndecidableInstances #-}
 
 -- | Bitwise inspection, repeated station blocks and parity tests.
-module Circuit.ATG.Inspection
+module NumHask.ATG.Inspection
   ( InspectionShape,
     inspectionTensor,
     inspectionCost,
@@ -18,11 +18,11 @@ module Circuit.ATG.Inspection
   )
 where
 
-import Circuit.ATG.Tensor (LocalMaps (..), restrict, tensorProduct)
 import GHC.TypeNats (KnownNat)
 import GHC.TypeNats qualified as TN
-import Harpie.Fixed qualified as F
-import Harpie.Shape qualified as S
+import NumHask.ATG.Tensor (LocalMaps (..), restrict, tensorProduct)
+import NumHask.Array.Fixed qualified as F
+import NumHask.Array.Shape qualified as S
 import NumHask.Prelude
 import Prelude qualified as P
 
@@ -31,10 +31,10 @@ import Prelude qualified as P
 -- >>> :set -XRebindableSyntax
 -- >>> :set -XDataKinds
 -- >>> :set -XTypeApplications
--- >>> import Harpie.Fixed qualified as F
--- >>> import Harpie.Shape qualified as S
+-- >>> import NumHask.Array.Fixed qualified as F
+-- >>> import NumHask.Array.Shape qualified as S
 -- >>> import NumHask.Prelude
--- >>> import Circuit.ATG.Inspection
+-- >>> import NumHask.ATG.Inspection
 
 finite :: Double -> Bool
 finite value = not (P.isNaN value || P.isInfinite value)

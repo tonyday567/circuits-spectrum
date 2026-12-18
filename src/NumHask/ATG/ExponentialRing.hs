@@ -8,7 +8,7 @@
 -- decides exactly the identities induced by commutative-ring arithmetic and
 -- the two exponential-ring laws. It does not decide numerical identities that
 -- require additional relations or transcendence results.
-module Circuit.ATG.ExponentialRing
+module NumHask.ATG.ExponentialRing
   ( FreeExp,
     ExpTerm (..),
     generator,
@@ -30,7 +30,7 @@ import Prelude qualified as P
 -- >>> :m -Prelude
 -- >>> :set -XRebindableSyntax
 -- >>> import NumHask.Prelude
--- >>> import Circuit.ATG.ExponentialRing
+-- >>> import NumHask.ATG.ExponentialRing
 
 newtype FreeExp a = FreeExp (Map (Monomial a) Integer)
   deriving (Eq, Ord)

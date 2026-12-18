@@ -1,7 +1,7 @@
 {-# LANGUAGE RebindableSyntax #-}
 
 -- | Finite rank observations with independent exact factorization certificates.
-module Circuit.ATG.Rank
+module NumHask.ATG.Rank
   ( fullRank,
     certifyRank,
     certifyCutRank,
@@ -11,13 +11,13 @@ module Circuit.ATG.Rank
   )
 where
 
-import Circuit.ATG.Adelic (primeExponents)
-import Circuit.ATG.Tensor (flattenCut)
 import Data.List (delete, find)
 import GHC.TypeNats (KnownNat)
-import Harpie.Fixed qualified as F
-import Harpie.Fixed.Field (luM)
-import Harpie.Shape qualified as S
+import NumHask.ATG.Adelic (primeExponents)
+import NumHask.ATG.Tensor (flattenCut)
+import NumHask.Array.Fixed qualified as F
+import NumHask.Array.Fixed.Field (luM)
+import NumHask.Array.Shape qualified as S
 import NumHask.Prelude
 import Prelude qualified as P
 
@@ -26,9 +26,9 @@ import Prelude qualified as P
 -- >>> :set -XRebindableSyntax
 -- >>> :set -XDataKinds
 -- >>> :set -XTypeApplications
--- >>> import Harpie.Fixed qualified as F
+-- >>> import NumHask.Array.Fixed qualified as F
 -- >>> import NumHask.Prelude
--- >>> import Circuit.ATG.Rank
+-- >>> import NumHask.ATG.Rank
 
 -- | Witness full rank through a nonzero LU diagonal.
 --

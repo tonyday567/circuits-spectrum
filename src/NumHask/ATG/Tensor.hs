@@ -4,7 +4,7 @@
 {-# LANGUAGE UndecidableInstances #-}
 
 -- | Independent local restriction and diagonal direct sums for fixed-shape tensors.
-module Circuit.ATG.Tensor
+module NumHask.ATG.Tensor
   ( LocalMaps (..),
     restrict,
     sharedLabel,
@@ -22,8 +22,8 @@ where
 import Data.List (nub, sortOn)
 import GHC.TypeNats (KnownNat, type (+))
 import GHC.TypeNats qualified as TN
-import Harpie.Fixed qualified as F
-import Harpie.Shape qualified as S
+import NumHask.Array.Fixed qualified as F
+import NumHask.Array.Shape qualified as S
 import NumHask.Prelude
 import Prelude qualified as P
 
@@ -32,9 +32,9 @@ import Prelude qualified as P
 -- >>> :set -XRebindableSyntax
 -- >>> :set -XDataKinds
 -- >>> :set -XTypeApplications
--- >>> import Harpie.Fixed qualified as F
+-- >>> import NumHask.Array.Fixed qualified as F
 -- >>> import NumHask.Prelude
--- >>> import Circuit.ATG.Tensor
+-- >>> import NumHask.ATG.Tensor
 
 -- | One independent matrix for every tensor site.
 data LocalMaps s t a where

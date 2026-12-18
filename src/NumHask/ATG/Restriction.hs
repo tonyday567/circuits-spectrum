@@ -1,7 +1,7 @@
 {-# LANGUAGE RebindableSyntax #-}
 
 -- | Finite functional screening for asymptotic-restriction obstructions.
-module Circuit.ATG.Restriction
+module NumHask.ATG.Restriction
   ( FunctionalPair (..),
     Obstruction (..),
     DirectionScreen (..),
@@ -15,9 +15,9 @@ module Circuit.ATG.Restriction
   )
 where
 
-import Circuit.ATG.Functional (Triple (..))
 import Data.List.NonEmpty (NonEmpty (..))
 import Data.List.NonEmpty qualified as NE
+import NumHask.ATG.Functional (Triple (..))
 import NumHask.Prelude
 
 -- | Demand and supply evaluations at one named spectral point.

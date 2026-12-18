@@ -2,7 +2,7 @@
 
 -- | Vanishing-order filtrations, polynomial orbit tests and evaluation grids.
 -- Simultaneous adelic comparison and the monodromy theorems remain cited inputs.
-module Circuit.ATG.Filtration
+module NumHask.ATG.Filtration
   ( filtrationDimensions,
     meanOrder,
     cappedOrders,
@@ -25,8 +25,8 @@ module Circuit.ATG.Filtration
   )
 where
 
-import Circuit.ATG.Rank (rationalRank)
 import Data.List (groupBy, sortOn)
+import NumHask.ATG.Rank (rationalRank)
 import NumHask.Prelude
 import Prelude qualified as P
 
@@ -34,7 +34,7 @@ import Prelude qualified as P
 -- >>> :m -Prelude
 -- >>> :set -XRebindableSyntax
 -- >>> import NumHask.Prelude
--- >>> import Circuit.ATG.Filtration
+-- >>> import NumHask.ATG.Filtration
 
 validOrders :: [Int] -> Bool
 validOrders = all (>= 0)

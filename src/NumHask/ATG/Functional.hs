@@ -2,7 +2,7 @@
 {-# LANGUAGE RebindableSyntax #-}
 
 -- | Marginal moment polytopes and weighted marginal-entropy functionals.
-module Circuit.ATG.Functional
+module NumHask.ATG.Functional
   ( Triple (..),
     Marginals (..),
     Halfspace (..),
@@ -77,7 +77,7 @@ defaultEntropyConfig = EntropyConfig 1e-11 10000 60
 -- >>> :set -XRebindableSyntax
 -- >>> import Data.List.NonEmpty (NonEmpty (..))
 -- >>> import NumHask.Prelude
--- >>> import Circuit.ATG.Functional
+-- >>> import NumHask.ATG.Functional
 
 -- | Base-two Shannon entropy, with 0 log 0 = 0.
 --

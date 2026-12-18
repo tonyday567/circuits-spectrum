@@ -3,7 +3,7 @@
 -- | Planar placement geometry and bounds for compatible spectral measurements.
 -- These functions evaluate the book's inequalities; they do not construct the
 -- cited compatible measurements themselves.
-module Circuit.ATG.Planar
+module NumHask.ATG.Planar
   ( validPlacement,
     placementWidth,
     transportBound,
@@ -22,9 +22,9 @@ module Circuit.ATG.Planar
   )
 where
 
-import Circuit.ATG.TwoError (ErrorRates (..), validErrorRates)
 import Data.List.NonEmpty (NonEmpty (..))
 import Data.List.NonEmpty qualified as NE
+import NumHask.ATG.TwoError (ErrorRates (..), validErrorRates)
 import NumHask.Prelude
 import NumHask.Space.Convex (convexHull, meanWidthPlanar)
 import NumHask.Space.Point (Point (..))
@@ -36,8 +36,8 @@ import Prelude qualified as P
 -- >>> import Data.List.NonEmpty (NonEmpty (..))
 -- >>> import NumHask.Prelude
 -- >>> import NumHask.Space.Point (Point (..))
--- >>> import Circuit.ATG.Planar
--- >>> import Circuit.ATG.TwoError
+-- >>> import NumHask.ATG.Planar
+-- >>> import NumHask.ATG.TwoError
 
 finite :: Double -> Bool
 finite value = not (P.isNaN value || P.isInfinite value)

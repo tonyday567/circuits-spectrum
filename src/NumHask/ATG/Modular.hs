@@ -2,7 +2,7 @@
 
 -- | Elementary modular-comparison constructions from Chapter 10.
 -- Geometric extension and modular spectral planes remain cited inputs.
-module Circuit.ATG.Modular
+module NumHask.ATG.Modular
   ( normTailRate,
     divisibilityExponent,
     survivingTerms,
@@ -12,10 +12,10 @@ module Circuit.ATG.Modular
   )
 where
 
-import Circuit.ATG.Functional (shannonEntropy)
-import Circuit.ATG.TwoError (ErrorRates (..), validErrorRates)
 import Control.Monad (replicateM)
 import Data.List (permutations)
+import NumHask.ATG.Functional (shannonEntropy)
+import NumHask.ATG.TwoError (ErrorRates (..), validErrorRates)
 import NumHask.Prelude
 import Prelude qualified as P
 
@@ -23,8 +23,8 @@ import Prelude qualified as P
 -- >>> :m -Prelude
 -- >>> :set -XRebindableSyntax
 -- >>> import NumHask.Prelude
--- >>> import Circuit.ATG.Modular
--- >>> import Circuit.ATG.TwoError
+-- >>> import NumHask.ATG.Modular
+-- >>> import NumHask.ATG.TwoError
 
 finite :: Double -> Bool
 finite value = not (P.isNaN value || P.isInfinite value)

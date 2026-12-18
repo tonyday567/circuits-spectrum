@@ -4,12 +4,12 @@
 {-# LANGUAGE ScopedTypeVariables #-}
 {-# LANGUAGE TypeApplications #-}
 
--- | Fixed-capacity sparse univariate polynomials backed by ordered Harpie vectors.
+-- | Fixed-capacity sparse univariate polynomials backed by ordered NumHask.Array vectors.
 --
 -- @dim@ counts storage slots, not degree. Nonzero terms have strictly ascending
 -- degrees and precede zero padding. Addition and multiplication expose their
 -- capacity growth in the result type, so these operations never truncate.
-module Circuit.ATG.PolyA
+module NumHask.ATG.PolyA
   ( PolyA,
     fromTermsA,
     termsA,
@@ -35,9 +35,9 @@ import Data.List (find, foldl', groupBy, nub, sortOn)
 import Data.Maybe (mapMaybe)
 import GHC.TypeNats (KnownNat, Nat)
 import GHC.TypeNats qualified as TN
-import Harpie.Fixed (Array)
-import Harpie.Fixed qualified as F
-import Harpie.Shape qualified as S
+import NumHask.Array.Fixed (Array)
+import NumHask.Array.Fixed qualified as F
+import NumHask.Array.Shape qualified as S
 import NumHask.Prelude
 import Numeric.Natural (Natural)
 import Prelude qualified as P
@@ -48,8 +48,8 @@ import Prelude qualified as P
 -- >>> :set -XRebindableSyntax
 -- >>> :set -XTypeApplications
 -- >>> import NumHask.Prelude
--- >>> import Harpie.Fixed qualified as F
--- >>> import Circuit.ATG.PolyA
+-- >>> import NumHask.Array.Fixed qualified as F
+-- >>> import NumHask.ATG.PolyA
 
 newtype PolyA (dim :: Nat) a = PolyA (Array '[dim] (Natural, a))
   deriving (Eq, Show)

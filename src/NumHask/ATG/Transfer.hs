@@ -2,7 +2,7 @@
 {-# LANGUAGE RebindableSyntax #-}
 
 -- | Quadratic field traces, arithmetic transfer and uniform-certificate budgets.
-module Circuit.ATG.Transfer
+module NumHask.ATG.Transfer
   ( Quadratic (..),
     conjugate,
     traceQuadratic,
@@ -18,10 +18,10 @@ module Circuit.ATG.Transfer
   )
 where
 
-import Circuit.ATG.Tensor (frobeniusSquared)
-import Circuit.ATG.TwoError (TwoError (..), twoError)
-import Harpie.Fixed qualified as F
-import Harpie.Shape qualified as S
+import NumHask.ATG.Tensor (frobeniusSquared)
+import NumHask.ATG.TwoError (TwoError (..), twoError)
+import NumHask.Array.Fixed qualified as F
+import NumHask.Array.Shape qualified as S
 import NumHask.Prelude
 import Prelude qualified as P
 
@@ -30,10 +30,10 @@ import Prelude qualified as P
 -- >>> :set -XRebindableSyntax
 -- >>> :set -XDataKinds
 -- >>> :set -XTypeApplications
--- >>> import Harpie.Fixed qualified as F
+-- >>> import NumHask.Array.Fixed qualified as F
 -- >>> import NumHask.Prelude
--- >>> import Circuit.ATG.Transfer
--- >>> import Circuit.ATG.TwoError
+-- >>> import NumHask.ATG.Transfer
+-- >>> import NumHask.ATG.TwoError
 
 -- | @a+b sqrt 2@ with coefficients in @a@.
 data Quadratic a = Quadratic

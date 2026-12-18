@@ -5,11 +5,11 @@
 -- | Exact deterministic witnesses for spectral tensor operations.
 module Main (main) where
 
-import Circuit.ATG
 import Data.List.NonEmpty (NonEmpty (..))
 import Data.Maybe (fromMaybe, isNothing)
-import Harpie.Fixed qualified as F
-import Harpie.Shape qualified as S
+import NumHask.ATG
+import NumHask.Array.Fixed qualified as F
+import NumHask.Array.Shape qualified as S
 import NumHask.Prelude
 import NumHask.Space.Point (Point (..))
 import Numeric.Natural (Natural)
@@ -148,7 +148,7 @@ lineOrbitNonMultiple = fromMaybe (error "invalid line-orbit witness") (bivariate
 
 checks :: [Check]
 checks =
-  [ Check "independent local restriction agrees with fused Harpie evaluation" (restrict maps tensor == expectedRestriction && fusedRestriction == expectedRestriction),
+  [ Check "independent local restriction agrees with fused NumHask.Array evaluation" (restrict maps tensor == expectedRestriction && fusedRestriction == expectedRestriction),
     Check "identity local maps preserve the tensor" (restrict (F.ident :& F.ident :& NoMaps) tensor == tensor),
     Check "placed restriction retains sites and restricts the tensor" (case restrictPlaced maps placedExample of Placed sites a -> sites == placedSites placedExample && a == expectedRestriction),
     Check "direct sum creates separate local blocks" (directSum (F.ident @[2, 2]) (F.array @[1, 1] [7] :: F.Array '[1, 1] Int) == F.array [1, 0, 0, 0, 1, 0, 0, 0, 7]),
@@ -235,5 +235,5 @@ main :: IO ()
 main = do
   results <- traverse (\(Check name ok) -> putStrLn ((if ok then "PASS " else "FAIL ") <> name) >> pure ok) checks
   if and results
-    then putStrLn "circuits-atg witnesses passed"
-    else putStrLn "circuits-atg witnesses failed" >> exitFailure
+    then putStrLn "numhask-atg witnesses passed"
+    else putStrLn "numhask-atg witnesses failed" >> exitFailure

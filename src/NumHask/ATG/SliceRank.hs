@@ -1,7 +1,7 @@
 {-# LANGUAGE RebindableSyntax #-}
 
 -- | Arithmetic slice-rank bounds, conjugate transfer and the encoded diagonal counterexample.
-module Circuit.ATG.SliceRank
+module NumHask.ATG.SliceRank
   ( SliceRankBound (..),
     sliceErrorLevel,
     naiveSliceCost,
@@ -17,12 +17,12 @@ module Circuit.ATG.SliceRank
   )
 where
 
-import Circuit.ATG.Tensor (frobeniusSquared, sharedLabel)
-import Circuit.ATG.TwoError (ErrorRates (..), TwoError (..), errorRates, twoError)
 import Data.Maybe (fromMaybe)
 import GHC.TypeNats (KnownNat)
-import Harpie.Fixed qualified as F
-import Harpie.Shape qualified as S
+import NumHask.ATG.Tensor (frobeniusSquared, sharedLabel)
+import NumHask.ATG.TwoError (ErrorRates (..), TwoError (..), errorRates, twoError)
+import NumHask.Array.Fixed qualified as F
+import NumHask.Array.Shape qualified as S
 import NumHask.Prelude
 import Prelude qualified as P
 
@@ -31,10 +31,10 @@ import Prelude qualified as P
 -- >>> :set -XRebindableSyntax
 -- >>> :set -XDataKinds
 -- >>> :set -XTypeApplications
--- >>> import Harpie.Fixed qualified as F
+-- >>> import NumHask.Array.Fixed qualified as F
 -- >>> import NumHask.Prelude
--- >>> import Circuit.ATG.SliceRank
--- >>> import Circuit.ATG.TwoError
+-- >>> import NumHask.ATG.SliceRank
+-- >>> import NumHask.ATG.TwoError
 
 finite :: Double -> Bool
 finite value = not (P.isNaN value || P.isInfinite value)

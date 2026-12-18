@@ -4,7 +4,7 @@
 {-# LANGUAGE UndecidableInstances #-}
 
 -- | Hidden-position tensors, exact local tests and position-counting bounds.
-module Circuit.ATG.Position
+module NumHask.ATG.Position
   ( PositionShape,
     PositionTestShape,
     positionTensor,
@@ -20,11 +20,11 @@ module Circuit.ATG.Position
   )
 where
 
-import Circuit.ATG.Tensor (LocalMaps (..), restrict, sharedLabel)
 import GHC.TypeNats (KnownNat)
 import GHC.TypeNats qualified as TN
-import Harpie.Fixed qualified as F
-import Harpie.Shape qualified as S
+import NumHask.ATG.Tensor (LocalMaps (..), restrict, sharedLabel)
+import NumHask.Array.Fixed qualified as F
+import NumHask.Array.Shape qualified as S
 import NumHask.Prelude
 import Prelude qualified as P
 
@@ -33,9 +33,9 @@ import Prelude qualified as P
 -- >>> :set -XRebindableSyntax
 -- >>> :set -XDataKinds
 -- >>> :set -XTypeApplications
--- >>> import Harpie.Fixed qualified as F
+-- >>> import NumHask.Array.Fixed qualified as F
 -- >>> import NumHask.Prelude
--- >>> import Circuit.ATG.Position
+-- >>> import NumHask.ATG.Position
 
 finite :: Double -> Bool
 finite value = not (P.isNaN value || P.isInfinite value)

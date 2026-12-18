@@ -1,7 +1,7 @@
 {-# LANGUAGE RebindableSyntax #-}
 
 -- | Exact coprime-sum arithmetic and symbolic thresholds for the abc conjecture.
-module Circuit.ATG.Abc
+module NumHask.ATG.Abc
   ( AbcTriple (..),
     radical,
     abcTriple,
@@ -14,7 +14,7 @@ module Circuit.ATG.Abc
   )
 where
 
-import Circuit.ATG.Adelic (primeExponents)
+import NumHask.ATG.Adelic (primeExponents)
 import NumHask.Prelude
 import Prelude qualified as P
 
@@ -22,7 +22,7 @@ import Prelude qualified as P
 -- >>> :m -Prelude
 -- >>> :set -XRebindableSyntax
 -- >>> import NumHask.Prelude
--- >>> import Circuit.ATG.Abc
+-- >>> import NumHask.ATG.Abc
 
 -- | A coprime positive integer sum @a + b = c@.
 data AbcTriple = AbcTriple

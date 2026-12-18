@@ -1,7 +1,7 @@
 {-# LANGUAGE RebindableSyntax #-}
 
 -- | Exact restriction-and-sum compressions and their spectral price bounds.
-module Circuit.ATG.Compression
+module NumHask.ATG.Compression
   ( Restricted (..),
     CompressionTerm (..),
     Compression (..),
@@ -11,12 +11,12 @@ module Circuit.ATG.Compression
   )
 where
 
-import Circuit.ATG.Planar (placementWidth)
-import Circuit.ATG.Spectral (smoothMaximum)
-import Circuit.ATG.Tensor (LocalMaps, restrict)
 import Data.List.NonEmpty (NonEmpty (..))
-import Harpie.Fixed qualified as F
-import Harpie.Shape qualified as S
+import NumHask.ATG.Planar (placementWidth)
+import NumHask.ATG.Spectral (smoothMaximum)
+import NumHask.ATG.Tensor (LocalMaps, restrict)
+import NumHask.Array.Fixed qualified as F
+import NumHask.Array.Shape qualified as S
 import NumHask.Prelude
 import NumHask.Space.Point (Point)
 
@@ -26,11 +26,11 @@ import NumHask.Space.Point (Point)
 -- >>> :set -XDataKinds
 -- >>> :set -XTypeApplications
 -- >>> import Data.List.NonEmpty (NonEmpty (..))
--- >>> import Harpie.Fixed qualified as F
+-- >>> import NumHask.Array.Fixed qualified as F
 -- >>> import NumHask.Prelude
 -- >>> import NumHask.Space.Point (Point (..))
--- >>> import Circuit.ATG.Compression
--- >>> import Circuit.ATG.Tensor (LocalMaps (..))
+-- >>> import NumHask.ATG.Compression
+-- >>> import NumHask.ATG.Tensor (LocalMaps (..))
 
 -- | A supply tensor and independent local maps producing a common demand shape.
 data Restricted s a where

@@ -1,7 +1,7 @@
 {-# LANGUAGE RebindableSyntax #-}
 
 -- | Rational heights, product-formula arithmetic and adelic comparison witnesses.
-module Circuit.ATG.Adelic
+module NumHask.ATG.Adelic
   ( Place (..),
     ScalarLocal (..),
     DiagonalAdelic (..),
@@ -110,7 +110,7 @@ scaleScalarLocals lambda = fmap (\local -> local {scalarLogNorm = lambda * scala
 -- >>> :m -Prelude
 -- >>> :set -XRebindableSyntax
 -- >>> import NumHask.Prelude
--- >>> import Circuit.ATG.Adelic
+-- >>> import NumHask.ATG.Adelic
 -- >>> import Data.List.NonEmpty (NonEmpty (..))
 
 finite :: Double -> Bool

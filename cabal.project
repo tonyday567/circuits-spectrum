@@ -1,6 +1,6 @@
 packages:
-  circuits-atg.cabal
-  ../harpie/harpie.cabal
+  numhask-atg.cabal
+  ../numhask-array/numhask-array.cabal
   ../numhask/numhask.cabal
   ../numhask-space/numhask-space.cabal
 

@@ -4,7 +4,7 @@
 {-# LANGUAGE TypeApplications #-}
 
 -- | Fixed-basis support polytopes and Strassen marginal-entropy approximations.
-module Circuit.ATG.Support
+module NumHask.ATG.Support
   ( SupportClaim (..),
     SupportEvaluation (..),
     TightBasis (..),
@@ -14,13 +14,13 @@ module Circuit.ATG.Support
   )
 where
 
-import Circuit.ATG.Functional
 import Data.List.NonEmpty qualified as NE
 import Data.Proxy (Proxy (..))
 import GHC.Natural (naturalToInteger)
 import GHC.TypeNats (KnownNat, natVal)
-import Harpie.Fixed qualified as F
-import Harpie.Shape qualified as S
+import NumHask.ATG.Functional
+import NumHask.Array.Fixed qualified as F
+import NumHask.Array.Shape qualified as S
 import NumHask.Prelude
 
 data SupportIndex = SupportIndex Int Int Int

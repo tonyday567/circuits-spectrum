@@ -1,5 +1,5 @@
 cabal-version: 3.0
-name: circuits-atg
+name: numhask-atg
 version: 0.2.0.0
 license: BSD-3-Clause
 license-file: LICENSE
@@ -7,11 +7,11 @@ copyright: Tony Day (c) 2026
 category: math
 author: Tony Day
 maintainer: tonyday567@gmail.com
-homepage: https://github.com/tonyday567/circuits-atg#readme
-bug-reports: https://github.com/tonyday567/circuits-atg/issues
+homepage: https://github.com/tonyday567/numhask-atg#readme
+bug-reports: https://github.com/tonyday567/numhask-atg/issues
 synopsis: Arithmetic tensor geometry, local functionals and exact witnesses.
 description:
-  Fixed-shape Harpie tensors with independent matrix restrictions, diagonal
+  Fixed-shape NumHask.Array tensors with independent matrix restrictions, diagonal
   direct sums, exact rank certificates, planar wire-network prices,
   certified restriction-and-sum compressions, spectral-height
   frequency-window measurements, moment-polytope entropy functionals,
@@ -33,7 +33,7 @@ tested-with:
 
 source-repository head
   type: git
-  location: https://github.com/tonyday567/circuits-atg
+  location: https://github.com/tonyday567/numhask-atg
 
 common ghc-options-stanza
   ghc-options:
@@ -51,47 +51,47 @@ library
   default-language: GHC2024
   hs-source-dirs: src
   exposed-modules:
-    Circuit.ATG
-    Circuit.ATG.Abc
-    Circuit.ATG.Adelic
-    Circuit.ATG.Compression
-    Circuit.ATG.ExponentialRing
-    Circuit.ATG.Filtration
-    Circuit.ATG.Functional
-    Circuit.ATG.Inspection
-    Circuit.ATG.Measurement
-    Circuit.ATG.Modular
-    Circuit.ATG.Planar
-    Circuit.ATG.PolyA
-    Circuit.ATG.Position
-    Circuit.ATG.Price
-    Circuit.ATG.Rank
-    Circuit.ATG.Restriction
-    Circuit.ATG.SliceRank
-    Circuit.ATG.Spectral
-    Circuit.ATG.Support
-    Circuit.ATG.Tensor
-    Circuit.ATG.Transfer
-    Circuit.ATG.TwoError
-    Circuit.ATG.Value
+    NumHask.ATG
+    NumHask.ATG.Abc
+    NumHask.ATG.Adelic
+    NumHask.ATG.Compression
+    NumHask.ATG.ExponentialRing
+    NumHask.ATG.Filtration
+    NumHask.ATG.Functional
+    NumHask.ATG.Inspection
+    NumHask.ATG.Measurement
+    NumHask.ATG.Modular
+    NumHask.ATG.Planar
+    NumHask.ATG.PolyA
+    NumHask.ATG.Position
+    NumHask.ATG.Price
+    NumHask.ATG.Rank
+    NumHask.ATG.Restriction
+    NumHask.ATG.SliceRank
+    NumHask.ATG.Spectral
+    NumHask.ATG.Support
+    NumHask.ATG.Tensor
+    NumHask.ATG.Transfer
+    NumHask.ATG.TwoError
+    NumHask.ATG.Value
 
   build-depends:
     base >=4.20 && <5,
     containers >=0.6 && <0.9,
-    harpie >=0.3.1 && <0.4,
     numhask >=0.14 && <0.15,
+    numhask-array >=0.3.1 && <0.4,
     numhask-space >=0.15 && <0.16,
 
   default-extensions: RebindableSyntax
 
-executable circuits-atg-axioma
+executable numhask-atg-axioma
   import: ghc-options-stanza
   default-language: GHC2024
-  main-is: circuits-atg-axioma.hs
+  main-is: numhask-atg-axioma.hs
   hs-source-dirs: app
   build-depends:
     base >=4.20 && <5,
-    circuits-atg,
-    harpie >=0.3.1 && <0.4,
     numhask >=0.14 && <0.15,
+    numhask-array >=0.3.1 && <0.4,
+    numhask-atg,
     numhask-space >=0.15 && <0.16,

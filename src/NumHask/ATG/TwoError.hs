@@ -1,7 +1,7 @@
 {-# LANGUAGE RebindableSyntax #-}
 
 -- | Exact two-error decompositions and shared arithmetic error bounds.
-module Circuit.ATG.TwoError
+module NumHask.ATG.TwoError
   ( TwoError (..),
     twoError,
     rankOneImpostor,
@@ -14,10 +14,10 @@ module Circuit.ATG.TwoError
   )
 where
 
-import Circuit.ATG.Tensor (frobeniusSquared)
 import GHC.TypeNats (KnownNat)
-import Harpie.Fixed qualified as F
-import Harpie.Shape qualified as S
+import NumHask.ATG.Tensor (frobeniusSquared)
+import NumHask.Array.Fixed qualified as F
+import NumHask.Array.Shape qualified as S
 import NumHask.Prelude
 import Prelude qualified as P
 
@@ -26,9 +26,9 @@ import Prelude qualified as P
 -- >>> :set -XRebindableSyntax
 -- >>> :set -XDataKinds
 -- >>> :set -XTypeApplications
--- >>> import Harpie.Fixed qualified as F
+-- >>> import NumHask.Array.Fixed qualified as F
 -- >>> import NumHask.Prelude
--- >>> import Circuit.ATG.TwoError
+-- >>> import NumHask.ATG.TwoError
 
 -- | @Y = Z + G + L@ on the dyadic and divisible grids, with a certified
 -- relative Frobenius-error allowance.

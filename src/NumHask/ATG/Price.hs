@@ -3,7 +3,7 @@
 {-# LANGUAGE UndecidableInstances #-}
 
 -- | Placed tensors and wire-network prices.
-module Circuit.ATG.Price
+module NumHask.ATG.Price
   ( Placed (..),
     restrictPlaced,
     Wire,
@@ -15,11 +15,11 @@ module Circuit.ATG.Price
   )
 where
 
-import Circuit.ATG.Planar (placementWidth, validPlacement)
-import Circuit.ATG.Tensor (LocalMaps, restrict)
 import Data.List.NonEmpty (NonEmpty)
-import Harpie.Fixed qualified as F
-import Harpie.Shape qualified as S
+import NumHask.ATG.Planar (placementWidth, validPlacement)
+import NumHask.ATG.Tensor (LocalMaps, restrict)
+import NumHask.Array.Fixed qualified as F
+import NumHask.Array.Shape qualified as S
 import NumHask.Prelude
 import NumHask.Space.Point (Point)
 
@@ -30,7 +30,7 @@ import NumHask.Space.Point (Point)
 -- >>> import Data.List.NonEmpty (NonEmpty (..))
 -- >>> import NumHask.Prelude
 -- >>> import NumHask.Space.Point (Point (..))
--- >>> import Circuit.ATG.Price
+-- >>> import NumHask.ATG.Price
 
 -- | A tensor with one planar point for each site.
 data Placed s a = Placed
