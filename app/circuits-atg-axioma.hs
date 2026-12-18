@@ -75,6 +75,24 @@ polyP = poly2 [(0, 1), (2, 3)]
 polyQ = poly2 [(1, 4), (2, -3)]
 polyLinear = poly2 [(0, 1), (1, 1)]
 
+interpolationPoints :: F.Array '[3] Rational
+interpolationPoints = F.array [0, 1, -1]
+
+interpolationBasis :: F.Array '[3] (PolyA 3 Rational)
+interpolationBasis = fromMaybe (error "invalid interpolation points") (lagrangeBasisA interpolationPoints)
+
+evaluationMap :: F.Array '[2, 3] Rational
+evaluationMap = F.array [evaluateA (monomialA degree one) point | degree <- [0, 1], point <- toList interpolationPoints]
+
+interpolationMap :: F.Array '[3, 3] Rational
+interpolationMap = F.array [coefficientA basisPolynomial degree | degree <- [0, 1, 2], basisPolynomial <- toList interpolationBasis]
+
+interpolationAddition :: F.Array '[2, 2, 3] Rational
+interpolationAddition = restrict (evaluationMap :& evaluationMap :& interpolationMap :& NoMaps) sharedLabel
+
+additionTensor :: F.Array '[2, 2, 3] Rational
+additionTensor = F.array [1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1]
+
 near :: Double -> Double -> Bool
 near x y = abs (x - y) < 1e-10
 
@@ -117,6 +135,9 @@ checks =
     Check "PolyA convolution and differentiation retain exact coefficients" (termsA (multiplyA polyLinear polyLinear) == [(0, 1), (1, 2), (2, 1)] && termsA (derivativeA (multiplyA polyLinear polyLinear)) == [(0, 2), (1, 2)]),
     Check "PolyA zero one and zero-capacity multiplication are canonical" (termsA (zeroA :: PolyA 0 Int) == [] && degreeA (zeroA :: PolyA 0 Int) == Nothing && termsA (oneA :: PolyA 1 Int) == [(0, 1)] && termsA (multiplyA (zeroA :: PolyA 0 Int) polyLinear) == []),
     Check "PolyA dense conversion checks bounds and round-trips sparse terms" (densifyA @4 polyP == Just (F.array [1, 0, 3, 0]) && densifyA @2 polyP == Nothing && fmap (termsA . sparsifyA) (densifyA @4 polyP) == Just (termsA polyP)),
+    Check "PolyA evaluation shares powers and agrees with multiplication" (evaluateA polyP 2 == 13 && evaluateA (multiplyA polyLinear polyLinear) 3 == 16 && evaluateA (zeroA :: PolyA 0 Int) 3 == 0),
+    Check "Lagrange bases match the book's three samples and reject duplicates" ((termsA <$> toList interpolationBasis) == [[(0, 1), (2, -1)], [(1, 1 / 2), (2, 1 / 2)], [(1, (-1) / 2), (2, 1 / 2)]] && isNothing (lagrangeBasisA (F.array [0, 0] :: F.Array '[2] Rational))),
+    Check "interpolation recovers coefficients and builds the addition tensor" (interpolateA interpolationPoints (F.array [1, 6, 2]) == fromTermsA [(0, 1), (1, 2), (2, 3)] && interpolationAddition == additionTensor),
     Check "restriction screening detects obstructions in both directions" (pairClassification (screenPair 1e-9 [FunctionalPair "first weight" (\(Triple a _ _) -> a) (const 0.5)] [Triple 1 0 0, Triple 0 1 0]) == Incomparable),
     Check "rational simplex and crossing refinement preserve the sign bracket" (elem (Triple 0 (1 / 2) (1 / 2)) (simplexWeights 2) && let pair = FunctionalPair "first weight" (\(Triple a _ _) -> a) (const 0.5); (left, right) = refineCrossing 8 pair (Triple 1 0 0) (Triple 0 1 0) in functionalDifference pair left * functionalDifference pair right <= 0 && sum (fmap abs (liftA2 (-) right left)) < 0.01)
   ]

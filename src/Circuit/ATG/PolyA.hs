@@ -18,6 +18,9 @@ module Circuit.ATG.PolyA
     oneA,
     coefficientA,
     degreeA,
+    evaluateA,
+    lagrangeBasisA,
+    interpolateA,
     addA,
     negateA,
     multiplyA,
@@ -28,7 +31,7 @@ module Circuit.ATG.PolyA
 where
 
 import Data.Foldable qualified as Foldable
-import Data.List (find, foldl', groupBy, sortOn)
+import Data.List (find, foldl', groupBy, nub, sortOn)
 import Data.Maybe (mapMaybe)
 import GHC.TypeNats (KnownNat, Nat)
 import GHC.TypeNats qualified as TN
@@ -45,6 +48,7 @@ import Prelude qualified as P
 -- >>> :set -XRebindableSyntax
 -- >>> :set -XTypeApplications
 -- >>> import NumHask.Prelude
+-- >>> import Harpie.Fixed qualified as F
 -- >>> import Circuit.ATG.PolyA
 
 newtype PolyA (dim :: Nat) a = PolyA (Array '[dim] (Natural, a))
@@ -108,6 +112,63 @@ degreeA polynomial = case termsA polynomial of
   [] -> Nothing
   terms -> Just (maximum (fmap fst terms))
 
+naturalPower :: (Multiplicative a) => Natural -> a -> a
+naturalPower 0 _ = one
+naturalPower powerExponent base = base * naturalPower (powerExponent P.- 1) base
+
+-- | Evaluate a sparse polynomial, sharing powers between consecutive terms.
+--
+-- >>> let Just p = fromTermsA [(0,1),(2,3)] :: Maybe (PolyA 2 Int)
+-- >>> evaluateA p 2
+-- 13
+-- >>> let Just q = fromTermsA [(0,1),(1,1)] :: Maybe (PolyA 2 Int)
+-- >>> evaluateA (multiplyA q q) 3
+-- 16
+evaluateA :: (Eq a, Additive a, Multiplicative a) => PolyA dim a -> a -> a
+evaluateA polynomial point = go 0 one (termsA polynomial)
+  where
+    go _ _ [] = zero
+    go previousDegree previousPower ((degree, coefficient) : rest) =
+      let currentPower = previousPower * naturalPower (degree P.- previousDegree) point
+       in coefficient * currentPower + go degree currentPower rest
+
+scaleTerms :: (Multiplicative a) => a -> [(Natural, a)] -> [(Natural, a)]
+scaleTerms scalar = fmap (fmap (scalar *))
+
+-- | Lagrange basis polynomials for fixed-shape sample points. Repeated points
+-- are rejected; the @n@ polynomials each have capacity @n@.
+--
+-- >>> let samples = F.array [0,1,-1] :: F.Array '[3] Rational
+-- >>> let Just basis = lagrangeBasisA samples
+-- >>> fmap termsA (toList basis)
+-- [[(0,1 :% 1),(2,(-1) :% 1)],[(1,1 :% 2),(2,1 :% 2)],[(1,(-1) :% 2),(2,1 :% 2)]]
+-- >>> lagrangeBasisA (F.array [0,0] :: F.Array '[2] Rational)
+-- Nothing
+lagrangeBasisA :: forall n a. (KnownNat n, Eq a, Field a) => Array '[n] a -> Maybe (Array '[n] (PolyA n a))
+lagrangeBasisA samples
+  | length points /= length (nub points) = Nothing
+  | otherwise = F.array <$> traverse makeBasis [0 .. length points - 1]
+  where
+    points = Foldable.toList samples
+    makeBasis selected = fromTermsA (scaleTerms (recip normalizer) numeratorTerms)
+      where
+        point = points !! selected
+        others = [other | (index, other) <- zip [0 :: Int ..] points, index /= selected]
+        numeratorTerms = foldl' multiplyTerms [(0, one)] [[(0, negate other), (1, one)] | other <- others]
+        normalizer = product [point - other | other <- others]
+
+-- | Interpolate values at fixed-shape sample points. Repeated points are
+-- rejected. Empty samples produce the zero polynomial.
+--
+-- >>> let samples = F.array [0,1,-1] :: F.Array '[3] Rational
+-- >>> let Just p = interpolateA samples (F.array [1,6,2])
+-- >>> termsA p
+-- [(0,1 :% 1),(1,2 :% 1),(2,3 :% 1)]
+interpolateA :: forall n a. (KnownNat n, Eq a, Field a) => Array '[n] a -> Array '[n] a -> Maybe (PolyA n a)
+interpolateA samples values = do
+  basisPolynomials <- lagrangeBasisA samples
+  fromTermsA (foldl' addTerms [] (zipWith (\value polynomial -> scaleTerms value (termsA polynomial)) (Foldable.toList values) (Foldable.toList basisPolynomials)))
+
 addTerms :: (Eq a, Additive a) => [(Natural, a)] -> [(Natural, a)] -> [(Natural, a)]
 addTerms [] right = right
 addTerms left [] = left
@@ -132,18 +193,21 @@ addA left right = reifyTerms (addTerms (termsA left) (termsA right))
 negateA :: (Subtractive a) => PolyA dim a -> PolyA dim a
 negateA (PolyA terms) = PolyA (fmap (fmap negate) terms)
 
+multiplyTerms :: (Eq a, Additive a, Multiplicative a) => [(Natural, a)] -> [(Natural, a)] -> [(Natural, a)]
+multiplyTerms left right = foldl' addTerms [] rows
+  where
+    rows =
+      [ filter ((/= zero) . snd) [(dl + dr, cl * cr) | (dr, cr) <- right]
+      | (dl, cl) <- left
+      ]
+
 -- | Exact convolution with capacity for every pairwise term product.
 --
 -- >>> let Just p = fromTermsA [(0,1),(1,1)] :: Maybe (PolyA 2 Int)
 -- >>> termsA (multiplyA p p)
 -- [(0,1),(1,2),(2,1)]
 multiplyA :: (KnownNat (m TN.* n), Eq a, Additive a, Multiplicative a) => PolyA m a -> PolyA n a -> PolyA (m TN.* n) a
-multiplyA left right = reifyTerms (foldl' addTerms [] rows)
-  where
-    rows =
-      [ filter ((/= zero) . snd) [(dl + dr, cl * cr) | (dr, cr) <- termsA right]
-      | (dl, cl) <- termsA left
-      ]
+multiplyA left right = reifyTerms (multiplyTerms (termsA left) (termsA right))
 
 -- | Formal derivative, preserving storage capacity.
 --

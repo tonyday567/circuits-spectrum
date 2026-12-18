@@ -17,7 +17,8 @@ description:
   frequency-window measurements, moment-polytope entropy functionals,
   fixed-support Strassen approximations, scalar adelic comparison,
   asymptotic-restriction screening, exact abc arithmetic, canonical free
-  exponential rings and fixed-capacity sparse vector polynomials.
+  exponential rings, fixed-capacity sparse vector polynomials and exact
+  Lagrange evaluation and interpolation.
 
 build-type: Simple
 tested-with:
