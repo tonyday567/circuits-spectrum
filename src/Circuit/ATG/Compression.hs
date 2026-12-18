@@ -11,12 +11,13 @@ module Circuit.ATG.Compression
   )
 where
 
+import Circuit.ATG.Planar (placementWidth)
+import Circuit.ATG.Spectral (smoothMaximum)
 import Circuit.ATG.Tensor (LocalMaps, restrict)
 import Data.List.NonEmpty (NonEmpty (..))
 import Harpie.Fixed qualified as F
 import Harpie.Shape qualified as S
 import NumHask.Prelude
-import NumHask.Space.Convex (convexHull, meanWidthPlanar)
 import NumHask.Space.Point (Point)
 
 -- $setup
@@ -68,7 +69,7 @@ reconstruct (Compression _ (term :| terms)) = foldl (F.zipWith (+)) (evaluateTer
 certifyCompression :: (S.KnownNats s, Eq a, Additive a, Multiplicative a) => Compression s a -> Bool
 certifyCompression compression = compressionDemand compression == reconstruct compression
 
--- | Bound a sum of restricted terms by the largest term price plus the direct-sum overhead.
+-- | Bound a sum of restricted terms by the smooth maximum of their prices.
 --
 -- The term prices must bound the same compatible spectral system at the given placement.
 --
@@ -84,4 +85,4 @@ certifyCompression compression = compressionDemand compression == reconstruct co
 compressionBound :: forall s a. (S.KnownNats s, Eq a, Additive a, Multiplicative a) => NonEmpty (Point Double) -> Compression s a -> Maybe Double
 compressionBound sites compression@(Compression _ terms)
   | length sites /= S.rankOf @s || not (certifyCompression compression) = Nothing
-  | otherwise = Just (maximum (termPrice <$> terms) + meanWidthPlanar (convexHull sites) * logBase 2 (fromIntegral (length terms)))
+  | otherwise = smoothMaximum (placementWidth sites) (termPrice <$> terms)

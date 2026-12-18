@@ -17,8 +17,9 @@ description:
   frequency-window measurements, moment-polytope entropy functionals,
   fixed-support Strassen approximations, scalar adelic comparison,
   asymptotic-restriction screening, exact abc arithmetic, canonical free
-  exponential rings, fixed-capacity sparse vector polynomials and exact
-  Lagrange evaluation and interpolation.
+  exponential rings, fixed-capacity sparse vector polynomials, exact Lagrange
+  evaluation and interpolation, stable spectral smooth maxima and planar
+  placement bounds.
 
 build-type: Simple
 tested-with:
@@ -53,10 +54,12 @@ library
     Circuit.ATG.ExponentialRing
     Circuit.ATG.Functional
     Circuit.ATG.Measurement
+    Circuit.ATG.Planar
     Circuit.ATG.PolyA
     Circuit.ATG.Price
     Circuit.ATG.Rank
     Circuit.ATG.Restriction
+    Circuit.ATG.Spectral
     Circuit.ATG.Support
     Circuit.ATG.Tensor
 

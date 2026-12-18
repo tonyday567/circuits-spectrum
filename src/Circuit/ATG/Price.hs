@@ -15,12 +15,12 @@ module Circuit.ATG.Price
   )
 where
 
+import Circuit.ATG.Planar (placementWidth, validPlacement)
 import Circuit.ATG.Tensor (LocalMaps, restrict)
 import Data.List.NonEmpty (NonEmpty)
 import Harpie.Fixed qualified as F
 import Harpie.Shape qualified as S
 import NumHask.Prelude
-import NumHask.Space.Convex (convexHull, meanWidthPlanar)
 import NumHask.Space.Point (Point)
 
 -- $setup
@@ -56,7 +56,7 @@ data Wire = Wire
 -- Nothing
 wire :: NonEmpty (Point Double) -> Int -> Maybe Wire
 wire sites dimension
-  | dimension <= 0 = Nothing
+  | dimension <= 0 || not (validPlacement sites) = Nothing
   | otherwise = Just (Wire sites dimension)
 
 -- | Log-base-two wire price: planar mean width times the label dimension's logarithm.
@@ -65,7 +65,7 @@ wire sites dimension
 -- >>> wirePrice w
 -- 5.0
 wirePrice :: Wire -> Double
-wirePrice (Wire sites dimension) = meanWidthPlanar (convexHull sites) * logBase 2 (fromIntegral dimension)
+wirePrice (Wire sites dimension) = placementWidth sites * logBase 2 (fromIntegral dimension)
 
 -- | Sum the prices of independent wires.
 networkPrice :: [Wire] -> Double

@@ -8,10 +8,12 @@ module Circuit.ATG
     module Circuit.ATG.Price,
     module Circuit.ATG.Compression,
     module Circuit.ATG.Measurement,
+    module Circuit.ATG.Planar,
     module Circuit.ATG.Functional,
     module Circuit.ATG.Support,
     module Circuit.ATG.Adelic,
     module Circuit.ATG.Restriction,
+    module Circuit.ATG.Spectral,
   )
 where
 
@@ -21,9 +23,11 @@ import Circuit.ATG.Compression
 import Circuit.ATG.ExponentialRing
 import Circuit.ATG.Functional
 import Circuit.ATG.Measurement
+import Circuit.ATG.Planar
 import Circuit.ATG.PolyA
 import Circuit.ATG.Price
 import Circuit.ATG.Rank
 import Circuit.ATG.Restriction
+import Circuit.ATG.Spectral
 import Circuit.ATG.Support
 import Circuit.ATG.Tensor
