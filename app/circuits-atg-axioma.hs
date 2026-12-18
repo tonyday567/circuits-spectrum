@@ -93,6 +93,16 @@ interpolationAddition = restrict (evaluationMap :& evaluationMap :& interpolatio
 additionTensor :: F.Array '[2, 2, 3] Rational
 additionTensor = F.array [1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1]
 
+impostor :: TwoError '[4, 4]
+impostor = fromMaybe (error "invalid two-error impostor") (rankOneImpostor @4 3)
+
+expectedImpostor :: F.Array '[4, 4] Rational
+expectedImpostor = F.expand (*) (F.array @'[4] [1, 8, 64, 512]) (F.array @'[4] [1, 1 / 8, 1 / 64, 1 / 512])
+
+modTwoTarget, modTwoApproximation :: F.Array '[3, 3] Rational
+modTwoTarget = F.ident
+modTwoApproximation = F.array [1, 2, 0, 0, 1, 2, 0, 0, 1]
+
 near :: Double -> Double -> Bool
 near x y = abs (x - y) < 1e-10
 
@@ -145,7 +155,11 @@ checks =
     Check "the triangle smooth maximum separates equal-cut-rank supplies" (case smoothMaximum 1.5 (logBase 2 63 :| [logBase 2 63, logBase 2 63]) of Just upper -> near (1.5 * logBase 2 64) 9 && upper < 9; Nothing -> False),
     Check "wire construction rejects nonfinite placements" (isNothing (wire (Point (0 / 0) 0 :| []) 1)),
     Check "restriction screening detects obstructions in both directions" (pairClassification (screenPair 1e-9 [FunctionalPair "first weight" (\(Triple a _ _) -> a) (const 0.5)] [Triple 1 0 0, Triple 0 1 0]) == Incomparable),
-    Check "rational simplex and crossing refinement preserve the sign bracket" (elem (Triple 0 (1 / 2) (1 / 2)) (simplexWeights 2) && let pair = FunctionalPair "first weight" (\(Triple a _ _) -> a) (const 0.5); (left, right) = refineCrossing 8 pair (Triple 1 0 0) (Triple 0 1 0) in functionalDifference pair left * functionalDifference pair right <= 0 && sum (fmap abs (liftA2 (-) right left)) < 0.01)
+    Check "rational simplex and crossing refinement preserve the sign bracket" (elem (Triple 0 (1 / 2) (1 / 2)) (simplexWeights 2) && let pair = FunctionalPair "first weight" (\(Triple a _ _) -> a) (const 0.5); (left, right) = refineCrossing 8 pair (Triple 1 0 0) (Triple 0 1 0) in functionalDifference pair left * functionalDifference pair right <= 0 && sum (fmap abs (liftA2 (-) right left)) < 0.01),
+    Check "the scalar two-error decomposition validates its grids and norm exactly" (fmap (\result -> (twoErrorDenominatorBits result, twoErrorDivisibleBits result, twoErrorEpsilon result)) (twoError 2 3 0.25 (F.array @'[1] [1]) (F.array [(-27) / 4]) (F.array [8]) (F.array [(-1) / 4])) == Just (2, 3, 0.25) && isNothing (twoError 1 3 0.25 (F.array @'[1] [1]) (F.array [(-27) / 4]) (F.array [8]) (F.array [(-1) / 4])) && isNothing (twoError 2 3 0.01 (F.array @'[1] [1]) (F.array [(-27) / 4]) (F.array [8]) (F.array [(-1) / 4]))),
+    Check "the rank-one impostor matches its exact outer product and denominator price" (twoErrorApproximation impostor == expectedImpostor && twoErrorTarget impostor == F.ident && twoErrorDenominatorBits impostor == 9 && twoErrorEpsilon impostor < 1 / 7 && isNothing (rankOneImpostor @4 0)),
+    Check "Chapter 8's numerical rank bounds are 99 and 88" (rankBound 100 1 9 0.1 == Just (RankBound 99 88) && rankBound 3 0 1 0.5 == Just (RankBound 3 1) && isNothing (rankBound 100 1 9 1)),
+    Check "reduction modulo two retains full rational rank" (fmap (const (fullRank modTwoApproximation && rankBound 3 0 1 0 == Just (RankBound 3 3))) (twoError 0 1 0 modTwoTarget modTwoApproximation (modTwoTarget - modTwoApproximation) zero) == Just True)
   ]
 
 main :: IO ()

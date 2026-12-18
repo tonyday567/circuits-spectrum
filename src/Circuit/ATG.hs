@@ -4,6 +4,7 @@ module Circuit.ATG
     module Circuit.ATG.ExponentialRing,
     module Circuit.ATG.PolyA,
     module Circuit.ATG.Tensor,
+    module Circuit.ATG.TwoError,
     module Circuit.ATG.Rank,
     module Circuit.ATG.Price,
     module Circuit.ATG.Compression,
@@ -31,3 +32,4 @@ import Circuit.ATG.Restriction
 import Circuit.ATG.Spectral
 import Circuit.ATG.Support
 import Circuit.ATG.Tensor
+import Circuit.ATG.TwoError

@@ -18,8 +18,8 @@ description:
   fixed-support Strassen approximations, scalar adelic comparison,
   asymptotic-restriction screening, exact abc arithmetic, canonical free
   exponential rings, fixed-capacity sparse vector polynomials, exact Lagrange
-  evaluation and interpolation, stable spectral smooth maxima and planar
-  placement bounds.
+  evaluation and interpolation, stable spectral smooth maxima, planar
+  placement bounds, exact two-error decompositions and arithmetic rank bounds.
 
 build-type: Simple
 tested-with:
@@ -62,6 +62,7 @@ library
     Circuit.ATG.Spectral
     Circuit.ATG.Support
     Circuit.ATG.Tensor
+    Circuit.ATG.TwoError
 
   build-depends:
     base >=4.20 && <5,
